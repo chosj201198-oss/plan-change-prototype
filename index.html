@@ -630,6 +630,15 @@ $('#t-reset').onclick=()=>{timers.forEach(clearTimeout);fresh();render()};
 $('#gear').onclick=()=>$('#panel').classList.toggle('open');
 render();
 </script>
+<script>
+/* iPhone home-screen apps can report a layout viewport shorter than the screen; size the phone from the real screen height */
+(function(){const p=document.getElementById('phone');
+function fit(){if(innerWidth>520){p.style.height='';p.style.bottom='';return}
+ const st=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+ const h=(st&&innerHeight>innerWidth)?Math.max(innerHeight,screen.height):innerHeight;
+ p.style.bottom='auto';p.style.height=h+'px'}
+fit();addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,250));addEventListener('pageshow',fit)})();
+</script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
 </body>
 </html>
