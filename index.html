@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Plan Change Prototype</title>
+<meta name="description" content="Interactive concept prototype of a plan-change flow. University concept, not an official product. All values are samples.">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Plan Change">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font-size:14px}[hidden]{display:none!important}img{max-width:100%}
+@media (max-width:520px){.phone{height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important}}
+html,body{overscroll-behavior:none}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: centered phone frame on desktop with a presenter panel beside it; full-screen app on phones */
+:root{
+  --bg:#0b0b0d; --ink:#f3f3f5; --muted:#9a9aa2; --panel:#16161a; --line:#2a2a30;
+  --app:#000; --card:#1f1f21; --card2:#2c2c2e; --text:#fff; --sub:#a9a9af;
+  --mag:#e20074; --pink:#ff5fa8; --amber:#f5b65a; --green:#4fd1a0; --track:#2e2e30;
+  --font:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#ececf0;--ink:#16161a;--muted:#5d5d66;--panel:#fff;--line:#d8d8de}}
+:root[data-theme="light"]{--bg:#ececf0;--ink:#16161a;--muted:#5d5d66;--panel:#fff;--line:#d8d8de}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+button:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.stage{min-height:100%;display:flex;align-items:center;justify-content:center;gap:40px;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.phone-wrap{display:flex;flex-direction:column;align-items:center;gap:14px}
+.phone{position:relative;width:390px;height:844px;max-height:calc(100dvh - 90px);background:var(--app);color:var(--text);border-radius:44px;overflow:hidden;border:8px solid #1a1a1d;box-shadow:0 30px 80px rgba(0,0,0,.45);display:flex;flex-direction:column;font-size:15px;line-height:1.35}
+.status{height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 26px 0 28px;font-weight:600;font-size:15px}
+.status svg{height:12px}
+.caption{font-size:12px;color:var(--muted);text-align:center;max-width:390px}
+.screen{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+.scroll{flex:1;min-height:0;overflow-y:auto;padding:0 16px;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+h1{font-size:27px;line-height:1.1;margin:0;font-weight:700;letter-spacing:-.01em}
+h2{font-size:18px;margin:0;font-weight:700}
+.top{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px}
+.top.ctr{padding-left:16px}
+.top .t{display:flex;align-items:center;gap:14px}
+.ib{width:32px;height:32px;display:grid;place-items:center;border-radius:50%}
+.ib svg{width:22px;height:22px}
+.steps{padding:6px 16px 0}
+.steps .lbl{display:flex;justify-content:space-between;font-weight:600;font-size:14px;margin-bottom:8px}
+.steps .lbl span:last-child{font-weight:400;color:var(--sub)}
+.bars{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.bars i{height:4px;border-radius:2px;background:var(--track)}
+.bars i.on{background:var(--pink)}
+.card{background:var(--card);border-radius:24px;padding:24px}
+.sub{color:var(--sub)}
+.price{font-size:40px;font-weight:700;letter-spacing:-.02em;line-height:1}
+.price small{font-size:17px;font-weight:400;color:var(--sub);letter-spacing:0;margin-left:6px}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;height:48px;border-radius:14px;font-weight:700;font-size:17px;background:var(--card2);color:#fff;transition:transform .12s}
+.btn:active{transform:scale(.98)}
+.btn.pri{background:var(--mag)}
+.btn[disabled]{opacity:.45;cursor:default}
+.link{color:var(--pink);font-weight:700;font-size:17px;text-align:center;width:100%;padding:8px}
+.foot{flex:none;border-top:1px solid #1f1f22;padding:14px 16px 18px;display:flex;flex-direction:column;gap:8px}
+.foot .note{color:var(--sub);font-size:14px;margin-top:2px}
+.foot .note.c{text-align:center}
+/* home */
+.row2{display:flex;gap:8px;margin-top:24px}
+.row2 .btn{height:48px;font-size:17px}
+.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.qa div{background:var(--card);border-radius:18px;height:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:15px;color:#e8e8ea}
+.qa svg{width:20px;height:20px}
+.offer{background:var(--card);border-radius:18px;padding:18px 16px;margin-top:24px;position:relative}
+.offer .x{position:absolute;right:20px;top:50%;transform:translateY(-50%);width:32px;height:32px;display:grid;place-items:center;color:var(--sub)}
+.offer b{display:block;font-size:18px;margin:2px 0 12px}
+.offer a{color:var(--pink);font-weight:700;font-size:18px;display:inline-flex;gap:8px;align-items:center}
+.nav{flex:none;border-top:1px solid #222;display:flex;align-items:center;padding:8px 8px 6px 4px;gap:0}
+.nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--sub);padding:4px 0}
+.nav button.on{color:var(--pink)}
+.nav svg{width:20px;height:20px}
+.nav .ask{background:var(--card2);border-radius:14px;padding:10px 14px;color:#fff;flex:none;margin-left:4px}
+.homebar{height:5px;width:134px;border-radius:3px;background:#fff;margin:4px auto 6px;flex:none}
+.toast{position:absolute;left:16px;right:16px;bottom:104px;background:var(--card2);border-radius:14px;padding:18px 18px;display:flex;align-items:center;gap:16px;font-size:18px;animation:up .25s ease both;z-index:4}
+.toast svg{width:22px;height:22px;color:var(--green)}
+@keyframes up{from{opacity:0;transform:translateY(10px)}}
+.warn{color:var(--amber)}
+.ok{color:var(--green)}
+.inl{display:inline-flex;align-items:center;gap:6px}
+.inl svg{width:16px;height:16px}
+/* compare */
+.cur{background:var(--card);padding:14px 16px;margin:12px 0 16px;margin-inline:-16px}
+.cur .a{display:flex;justify-content:space-between;align-items:baseline;font-size:17px}
+.cur .a b{font-size:19px}
+.cur .d{color:var(--sub);font-size:14px;margin-top:6px}
+.plan{display:block;width:100%;text-align:left;background:var(--card);border:2px solid transparent;border-radius:20px;padding:14px 16px;margin-bottom:8px;position:relative}
+.plan.sel{border-color:var(--pink)}
+.plan .h{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:19px}
+.plan .h b{font-size:19px}
+.plan .s{color:var(--sub);font-size:14px;margin:2px 0 4px}
+.plan .l{font-size:14px;margin-top:3px;color:#d9d9dc}
+.plan .dt{position:absolute;right:20px;bottom:18px;color:var(--pink);font-weight:700;text-decoration:underline;text-underline-offset:3px;font-size:15px}
+.plan .ck{position:absolute;right:22px;top:46px;color:var(--pink)}
+.plan .ck svg{width:16px;height:16px}
+.sk{background:var(--card);border-radius:18px;height:56px;margin-bottom:8px;display:flex;gap:8px;padding:16px;align-items:flex-start}
+.sk i{flex:1;height:16px;border-radius:4px;background:#2b2b2e;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
+.tog{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border-radius:18px;padding:18px 16px;margin-bottom:8px}
+.tog b{font-size:18px;display:block}
+.tog .sub{font-size:14px;margin-top:4px;display:block}
+.cb{flex:none;width:40px;height:40px;border-radius:12px;background:#2d2d30;display:grid;place-items:center}
+.cb.on{background:var(--mag)}
+.cb svg{width:20px;height:20px;opacity:0}.cb.on svg{opacity:1}
+.cb.sm{width:24px;height:24px;border-radius:6px;background:transparent;border:2px solid #4a4a4e}
+.cb.sm.on{background:var(--mag);border-color:var(--mag)}
+.cb.sm svg{width:14px;height:14px}
+.list{margin:0;padding:0;list-style:none}
+.list li{padding:6px 0;font-size:15.5px}
+.sec{font-size:20px;font-weight:700;margin:24px 0 6px}
+.big{display:flex;justify-content:center;margin:20px 0 8px}
+.big svg{width:44px;height:44px}
+.bigicon{margin:22px 0 14px}
+.bigicon svg{width:44px;height:44px}
+.h1l{font-size:30px;line-height:1.15;font-weight:700;margin:0 0 12px;letter-spacing:-.01em}
+.cur2{flex:none;background:var(--card);padding:10px 16px;margin-top:8px;display:flex;flex-direction:column;gap:2px}
+.cur2 b{font-size:17px}.cur2 .s2{font-size:14px}.cur2 span{color:var(--sub);font-size:14px}
+.car{scroll-behavior:smooth;-webkit-overflow-scrolling:touch;scroll-snap-stop:always;flex:1 1 auto;min-height:230px;max-height:380px;align-items:stretch;overflow-y:hidden;touch-action:pan-x;overscroll-behavior-x:contain;cursor:grab;user-select:none;display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 16px 0;scrollbar-width:none;margin-top:18px}
+.car::-webkit-scrollbar{display:none}.car.drag{cursor:grabbing}
+.pc{transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .35s,border-color .25s;transform:scale(.96);opacity:.7;flex:none;width:calc(100% - 56px);scroll-snap-align:center;scroll-snap-stop:always;background:#212123;border:1.5px solid transparent;border-radius:22px;padding:14px 20px 8px;display:flex;flex-direction:column}
+.pc.sel{border-color:var(--pink);transform:none;opacity:1}
+.pc h3{margin:0 0 4px;font-size:18px;font-weight:700}
+.pc .price{font-size:32px}.pc .price small{font-size:15px}
+.pc .dd{margin:4px 0 10px;font-size:14px}
+.kv{display:flex;gap:36px}.kv b{display:block;font-size:20px;line-height:1.2}.kv span{color:var(--sub);font-size:14px}
+.pc .st{margin-top:14px;font-size:14px}
+.dt2{margin-top:auto;padding:8px 10px 4px;color:var(--pink);font-weight:700;font-size:16px;text-align:center}
+.dots{flex:none;display:flex;gap:8px;justify-content:center;margin:16px 0 14px}
+.dots i{cursor:pointer;width:8px;height:8px;border-radius:4px;background:#8e8e93;transition:width .2s}
+.dots i.on{width:24px;background:var(--pink)}
+.cta{flex:none;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:0 0 10px}
+/* floating nav + tab screens */
+.fnav{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:8px;z-index:3;align-items:stretch}
+.fnav .pill{flex:1;display:flex;background:rgba(44,44,48,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.08);border-radius:32px;padding:5px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.fnav .pill button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;color:#d4d4d8;padding:7px 0 6px;border-radius:26px;min-width:0}
+.fnav .pill button.on{background:#0c0c0d;color:var(--pink);font-weight:600}
+.fnav svg{width:21px;height:21px}
+.fnav .askb{flex:none;width:60px;border-radius:32px;background:rgba(44,44,48,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.pad{height:104px;flex:none}
+.ics{display:flex;gap:22px;align-items:center}.ics svg{width:24px;height:24px}
+.badge{position:relative}.badge b{position:absolute;right:-8px;top:-10px;background:var(--mag);color:#fff;font-size:11px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center}
+.tiles{display:flex;gap:8px;overflow-x:auto;margin:14px -16px 0;padding:0 16px;scrollbar-width:none}
+.tiles::-webkit-scrollbar{display:none}
+.tile{flex:none;width:92px;min-height:84px;background:var(--card);border:1px solid #2a2a2d;border-radius:14px;padding:12px 10px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;font-size:13px;line-height:1.2;text-align:left}
+.tile svg{width:24px;height:24px}
+.h2s{font-size:20px;font-weight:700;margin:26px 0 12px}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:0 16px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid #2a2a2d;border-radius:12px;padding:8px 14px;font-size:15px;font-weight:600}
+.chip.sq{padding:6px 18px 6px 8px}
+.chip .th{width:24px;height:30px;border-radius:5px;background:linear-gradient(160deg,#f6e7b0,#d9b95a)}
+.chip.t{font-size:16px;padding:9px 14px}.chip.act{background:#fff;color:#000}
+.promo{background:#151517;border:1px solid #2a2a2d;border-radius:24px;overflow:hidden}
+.promo .img{height:230px;background:radial-gradient(circle at 50% 70%,#3b2a1c,#000 70%);position:relative;display:flex;align-items:center;justify-content:center;gap:34px}
+.promo .img .t{position:absolute;top:14px;left:0;right:0;text-align:center;font-weight:700;font-size:22px;letter-spacing:.04em}
+.promo .img .t small{display:block;color:#6fcf97;font-size:11px;letter-spacing:.14em}
+.watch{width:84px;height:104px;border-radius:26px;border:5px solid #4a3b2e;background:radial-gradient(circle at 50% 50%,#d12a2a,#5a0b0b);margin-top:36px;position:relative}
+.watch.b{background:radial-gradient(circle at 50% 50%,#46d36a 0,#1c3a22 28%,#2a2a2a 30%);}
+.promo .tx{padding:18px 20px 22px;font-size:20px;font-weight:700;line-height:1.25}
+.promo .tx small{display:block;font-weight:400;color:var(--sub);font-size:12.5px;margin-top:10px}
+.map{border-radius:22px;overflow:hidden;border:1.5px solid #ddd;background:#ececef}
+.map svg{display:block;width:100%;height:auto}
+.cov{background:#2c2c2e;margin:-1px;border-radius:0 0 20px 20px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+.cov .a{color:var(--sub);font-size:13px}.cov b{display:block;font-size:17px;margin:2px 0}
+.g5{background:#a2145f;border-radius:8px;padding:10px 12px;font-weight:700;font-size:19px}
+.hi{margin-top:22px;border-radius:22px;padding:18px;background:linear-gradient(120deg,#2a2236,#4a1a47 80%,#6a1b52);border:1px solid #2a2a2d;display:flex;justify-content:space-between;align-items:center;min-height:130px}
+.hi .a{color:#cfc6dc;font-size:14px}.hi b{display:block;font-size:19px;line-height:1.25;margin-top:6px;max-width:150px}
+.gw{display:flex;align-items:flex-end;gap:0}.gw i{display:block;border-radius:6px}
+.scam{margin-top:22px;border-radius:22px;padding:18px;background:linear-gradient(120deg,#151517,#241322);border:1px solid #2a2a2d;min-height:150px;position:relative}
+.scam b{display:block;font-size:20px;margin-top:6px}.scam .a{font-size:17px;font-weight:600}
+.shield{position:absolute;right:16px;top:14px;width:38px;height:42px;border-radius:12px 12px 20px 20px;background:linear-gradient(#f0357e,#b3125e);display:grid;place-items:center;font-weight:800;font-size:18px}
+.bc{border-radius:22px;overflow:hidden;position:relative;height:330px;margin-top:14px}
+.bc .ov{position:absolute;left:12px;right:12px;bottom:12px;background:rgba(55,60,66,.92);border-radius:12px;padding:12px;display:flex;gap:12px;align-items:center}
+.bc .ov .ic{flex:none;width:48px;height:48px;border-radius:8px;background:#5d63c9;display:grid;place-items:center}
+.bc .ov .ic svg{width:26px;height:26px}
+.bc .ov b{display:block;font-size:15.5px}.bc .ov span{display:block;font-size:13px;color:#d4d4d8;line-height:1.3}
+.gift{position:absolute;border-radius:6px;box-shadow:0 8px 18px rgba(0,0,0,.25)}
+.acctl{margin:22px 0 4px}
+.bill{background:#151517;border:1px solid #2a2a2d;border-radius:22px;padding:18px}
+.bill .l{color:var(--sub);font-size:15px}.bill .v{font-size:32px;font-weight:700;margin:4px 0 8px}
+.bars2{display:flex;justify-content:space-between;align-items:flex-end;margin:16px 0 8px}
+.bars2 div{text-align:center;font-size:11px;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:3px}
+.bars2 i{display:block;width:30px;height:62px;border-radius:6px;background:#8a8a8d;margin-bottom:4px}
+.bars2 div:last-child i{background:#e5418a}
+.bars2 b{font-weight:500;color:#e8e8ea;font-size:11px}
+.lnk{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #2a2a2d;padding:16px 2px;font-size:17px;font-weight:600;width:100%;text-align:left}
+.lnk svg{width:18px;height:18px}
+.hd3{display:flex;align-items:center;justify-content:center;position:relative;padding:14px 16px 8px;font-size:19px;font-weight:600}
+.hd3 button{position:absolute;left:14px}
+.line{width:182px;background:#151517;border:1px solid #2a2a2d;border-radius:22px;padding:18px 12px 20px;text-align:center;margin-top:12px}
+.line b{display:block;font-size:17px}.line span{display:block;font-size:14px;margin:4px 0 14px}
+.pill2{display:inline-block;background:#0c3b17;color:#38c05f;font-size:13px;padding:5px 14px;border-radius:14px}
+.mockph{width:100px;height:150px;border:3px solid #8a8a90;border-radius:16px;margin:18px auto 0;background:radial-gradient(circle at 50% 70%,#6bb6c0,#1a2c34 45%,#05080a)}
+.acc{background:#151517;border:1px solid #2a2a2d;border-radius:22px;padding:6px 18px}
+.acc button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;padding:16px 0;font-size:17px;font-weight:600;line-height:1.3}
+.acc .r{border-top:1px solid #2a2a2d}.acc .r:first-child{border-top:0}
+.acc .r p{margin:-4px 0 16px;color:var(--sub);font-size:14.5px}
+.acc svg{width:18px;height:18px;flex:none;transition:transform .2s}.acc .r.o svg{transform:rotate(180deg)}
+.cmp .top{padding:8px 16px 4px}.cmp h1{font-size:25px}.cmp .foot{padding:10px 16px 12px;gap:8px}.cmp .btn{height:46px;font-size:16px}
+/* sheets */
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.6);z-index:5;animation:fade .2s both}
+@keyframes fade{from{opacity:0}}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:6;background:var(--card2);border-radius:28px 28px 0 0;padding:14px 16px 18px;max-height:92%;display:flex;flex-direction:column;animation:slide .25s ease both}
+.sheet.dark{background:var(--card)}
+@keyframes slide{from{transform:translateY(40px);opacity:0}}
+.grab{width:40px;height:4px;border-radius:2px;background:#aaa;margin:0 0 14px 8px;flex:none}
+.sheet.dark .grab{margin:0 auto 14px}
+.sheet h3{font-size:19px;margin:0}
+.sheet .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:0 0 0 0}
+.sheet p{margin:0 0 14px;color:var(--sub);font-size:15px}
+.sheet .btn{margin-top:6px}
+.sheet .in{overflow-y:auto;min-height:0;scrollbar-width:none}
+.sheet .in::-webkit-scrollbar{display:none}
+.tbl{width:100%;border-collapse:collapse;font-size:15px;margin:6px 0 14px}
+.tbl th{font-size:13px;color:var(--sub);text-align:center;padding:10px 6px;font-weight:600;background:var(--card)}
+.tbl th:first-child,.tbl td:first-child{text-align:left;color:var(--sub);font-size:13.5px;padding-left:8px}
+.tbl td{padding:10px 6px;text-align:center;height:48px;font-size:15px}
+.tbl td b{font-size:19px}
+.tbl .c1{background:var(--card)}
+.tbl.big th{background:transparent;color:#fff;font-size:14px;padding:14px 4px}
+.tbl.big th:first-child{color:var(--sub);font-weight:400}
+.tbl.big td.sl,.tbl.big th.sl{background:var(--card2)}
+.tbl.big td{font-size:15px;padding:8px 4px;height:54px}
+.sheet.dark .tbl.big td.sl{background:var(--card2)}
+.sheet.dark .tbl.big th.sl{background:var(--card2)}
+.sheet.dark .tbl.big th.sl{background:var(--card2);border-radius:0}
+.tw{overflow-x:auto;scrollbar-width:thin}
+.ms{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card2);border:1.5px solid transparent;border-radius:16px;padding:12px 14px;margin-bottom:8px}
+.ms.on{border-color:var(--pink)}
+.ms .m{flex:1}
+.ms .m b{display:block;font-size:18px}
+.ms .m span{color:var(--sub);font-size:14px}
+.ms .p{font-weight:700;font-size:18px}
+.msc{background:var(--card2);border-radius:16px;padding:12px 14px;margin:6px 0 16px;display:flex;justify-content:space-between;font-weight:700;font-size:18px;flex-wrap:wrap;gap:2px}
+.msc span{display:block;font-weight:400;font-size:14px;color:var(--sub);flex-basis:100%;order:3}
+.msf{border-top:1px solid #333;padding-top:14px;margin:0 -16px;padding-inline:16px}
+.msf .r{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.msf .r a{color:var(--pink);font-weight:700;font-size:17px;margin-left:18px;cursor:pointer}
+.msf .n b{font-size:20px;margin-right:4px}
+/* demo panel */
+.panel{width:260px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;align-self:center;display:flex;flex-direction:column;gap:10px}
+.panel h4{margin:0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.panel h2{font-size:20px;margin:0 0 2px;color:var(--ink)}
+.panel p{margin:0 0 6px;color:var(--muted);font-size:13px;line-height:1.45}
+.panel .g{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pb{padding:9px 10px;border-radius:10px;border:1px solid var(--line);font-size:13px;text-align:left;color:var(--ink)}
+.pb:hover{border-color:var(--pink)}
+.pb.on{background:var(--mag);border-color:var(--mag);color:#fff}
+.pb.w{grid-column:1/-1}
+.gear{display:none}
+@media (max-width:900px){
+  .panel{position:fixed;z-index:50;left:16px;right:16px;bottom:16px;width:auto;display:none;max-height:70dvh;overflow:auto}
+  .panel.open{display:flex}
+  .gear{display:grid;position:fixed;z-index:51;right:max(10px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 6px);width:30px;height:30px;place-items:center;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:15px;opacity:.5}
+}
+@media (max-width:520px){
+  :root{--bg:#000}
+  .stage{padding:0;gap:0;display:block}
+  .phone-wrap{display:block}
+  .phone{width:100%;height:100dvh;max-height:none;border:0;border-radius:0;box-shadow:none}
+  .status{display:none}
+  .caption{display:none}
+  .scroll{padding-top:6px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+</head>
+<body>
+<div class="stage">
+  <div class="phone-wrap">
+    <div class="phone" id="phone"></div>
+    <div class="caption">University concept · Not an official T-Mobile product · All values are samples</div>
+  </div>
+  <aside class="panel" id="panel">
+    <div><h4>Presenter</h4><h2>Plan change flow</h2><p>Tap through the phone. Use these to jump to a state or trigger the edge cases.</p></div>
+    <h4>Jump to</h4>
+    <div class="g" id="jumps"></div>
+    <h4>Scenarios</h4>
+    <div class="g">
+      <button class="pb w" id="t-fail">Next confirm fails</button>
+      <button class="pb w" id="t-over">Payment overdue on Home</button>
+      <button class="pb w" id="t-reset">Restart prototype</button>
+    </div>
+  </aside>
+  <button class="gear" id="gear" aria-label="Demo controls">⚙</button>
+</div>
+
+<script>
+const PLANS=[
+ {id:'A',name:'Plan A',price:165,data:Infinity,hot:40,str:2,promo:true},
+ {id:'B',name:'Plan B',price:120,data:30,hot:5,str:0,promo:false},
+ {id:'C',name:'Plan C',price:150,data:75,hot:25,str:1,promo:true},
+ {id:'D',name:'Plan D',price:135,data:60,hot:15,str:1,promo:true},
+ {id:'E',name:'Plan E',price:180,data:Infinity,hot:60,str:3,promo:true},
+ {id:'F',name:'Plan F',price:100,data:20,hot:2,str:0,promo:false},
+ {id:'G',name:'Plan G',price:155,data:Infinity,hot:20,str:1,promo:true},
+ {id:'H',name:'Plan H',price:125,data:40,hot:10,str:0,promo:true}
+];
+const START={id:'cur',name:'Current plan',price:140,data:50,hot:15,str:1,promo:true,next:'Dec 28'};
+let S;
+function fresh(keep){S={screen:'home',loading:false,sel:'A',hot:false,alerts:false,cur:{...START},toast:null,overdue:keep?keep.overdue:false,failNext:keep?keep.failNext:false,offer:true,sheet:null,multi:['A','B'],confirming:false}}
+fresh();
+const $=s=>document.querySelector(s);
+const money=n=>'$'+n.toFixed(2);
+const gb=n=>n===Infinity?'Unlimited':n+' GB';
+const strs=n=>n===0?'None':n===1?'1 service':n+' services';
+const diff=d=>d>0?money(d)+' more per month':d<0?money(-d)+' less per month':'Same price';
+const plan=id=>PLANS.find(p=>p.id===id);
+const list3=()=>PLANS.filter(p=>p.id!==S.cur.id).slice(0,3);
+const total=()=>plan(S.sel).price+(S.hot?5:0);
+let timers=[];
+const later=(f,ms)=>{const t=setTimeout(f,ms);timers.push(t);return t};
+const I={
+ back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+ x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>',
+ xb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+ chk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>',
+ chkw:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>',
+ warn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3.5L22 20.5H2z"/><path d="M12 10v5M12 17.8v.2"/></svg>',
+ search:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>',
+ bill:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>',
+ usage:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M9 20V4M14 20V12M19 20V7"/></svg>',
+ phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 5h2"/></svg>',
+ more:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>',
+ home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3.5 11L12 3.5 20.5 11V20.5H3.5z"/><path d="M9.5 20.5v-6h5v6"/></svg>',
+ star:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5l1.4 3 3.2.4-2.4 2.2.7 3.2-2.9-1.7-2.9 1.7.7-3.2-2.4-2.2 3.2-.4z"/></svg>',
+ grid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>',
+ bag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg>',
+ user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 21c1-4 4-5.5 7.5-5.5s6.500 1.500 7.500 5.500"/></svg>',
+ ask:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v11H11l-5 4v-4H4z"/><path d="M8.500 10.500h.01M12 10.500h.01M15.500 10.500h.01" stroke-linecap="round" stroke-width="2.4"/></svg>',
+ cart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h3l2.200 11h10L20 7H7"/><circle cx="9.500" cy="19" r="1.300"/><circle cx="17" cy="19" r="1.300"/></svg>',
+ call:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 4h4l1.500 4-2 1.500a11 11 0 005 5l1.500-2 4 1.500v4a2 2 0 01-2 2A15 15 0 013 6a2 2 0 012-2z"/></svg>',
+ plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg>',
+ gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><circle cx="12" cy="12" r="3.200"/><path d="M12 2.500l1.600 2.300 2.700-.6.900 2.600 2.600.9-.6 2.700L21.500 12l-2.300 1.600.6 2.700-2.600.9-.9 2.600-2.700-.6L12 21.500l-1.600-2.300-2.700.6-.9-2.600-2.600-.9.6-2.700L2.500 12l2.300-1.600-.6-2.700 2.600-.9.9-2.600 2.700.6z"/></svg>',
+ bookmark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3.500h12v17l-6-4.500-6 4.500z"/></svg>',
+ swap:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15h13M12 11l4 4-4 4M21 9H8M12 5L8 9l4 4"/></svg>',
+ clip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9zM8.500 11h7M8.500 15h7"/></svg>',
+ addu:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c.8-3.500 3.200-5 6.500-5M17 8v6M14 11h6"/></svg>',
+ dev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="11" height="9" rx="1.500"/><rect x="14" y="9" width="7" height="11" rx="1.500"/></svg>',
+ card:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5.500" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg>',
+ down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg>',
+ chev:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
+ status:'<span>9:41</span><span style="display:flex;gap:6px;align-items:center"><svg viewBox="0 0 18 12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="5" y="5.500" width="3" height="6.500" rx=".8"/><rect x="10" y="3" width="3" height="9" rx=".8"/><rect x="15" y="0" width="3" height="12" rx=".8"/></svg><svg viewBox="0 0 26 12" fill="none" stroke="#fff" stroke-width="1"><rect x=".5" y=".5" width="22" height="11" rx="3.200"/><rect x="2" y="2" width="19" height="8" rx="2" fill="#fff" stroke="none"/></svg></span>'
+};
+const topbar=(title,back=true)=>`<div class="top"><div class="t">${back?`<button class="ib" data-a="back" aria-label="Back">${I.back}</button>`:''}<h1>${title}</h1></div><button class="ib" data-a="close" aria-label="Close">${I.x}</button></div>`;
+const steps=(n,label)=>`<div class="steps"><div class="lbl"><span>Step ${n} of 4 · ${label}</span></div><div class="bars">${[1,2,3,4].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div></div>`;
+const stepsC=(n,label,right)=>`<div class="steps"><div class="lbl"><span>Step ${n} of 4 · ${label}</span>${right?`<span>${right}</span>`:''}</div><div class="bars">${[1,2,3,4].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div></div>`;
+
+
+/* ---- tab screens ---- */
+const NAVI=[['home','Home',I.home],['benefits','Benefits',I.star],['services','Services',I.grid],['shop','Shop',I.bag],['account','Account',I.user]];
+const nav=a=>`<nav class="fnav"><div class="pill">${NAVI.map(n=>`<button data-a="tab" data-t="${n[0]}" class="${n[0]===a?'on':''}">${n[2]}${n[1]}</button>`).join('')}</div><button class="askb" data-a="ask">${I.ask}Ask</button></nav>`;
+const head=(t,ic)=>`<div class="top" style="padding-top:22px"><h1>${t}</h1><div class="ics">${ic}</div></div>`;
+const tile=(ic,t,a)=>`<button class="tile" ${a?`data-a="${a}"`:''}>${ic}<span>${t}</span></button>`;
+function shop(){return `<div class="screen">${head('Shop',I.call+I.cart+I.search)}<div class="scroll">
+ <div class="tiles">${tile(I.phone,'Upgrade')}${tile(I.addu,'Add a line')}${tile(I.dev,'Bring device')}${tile(I.card,'Earn rewards')}</div>
+ <div class="h2s">Browse by category</div>
+ <div class="chips"><div class="chip sq"><span class="th"></span>Phones</div><div class="chip sq"><span class="th" style="background:#f2f2f2;border-radius:6px"></span>Home Internet</div><div class="chip sq"><span class="th" style="background:linear-gradient(160deg,#9a9a9a,#444)"></span>Accessories</div></div>
+ <div class="h2s">Promotions for you</div>
+ <div class="promo"><div class="img"><div class="t">WATCH<small>SERIES 12</small></div><div class="watch"></div><div class="watch b"></div></div>
+ <div class="tx">Limited-time: Get a smartwatch for $99.<small>With up to 36 monthly bill credits. Plus tax. Sample offer.</small></div></div>
+ <div class="pad"></div></div>${nav('shop')}</div>`}
+function mapSvg(){return `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"><rect width="400" height="300" fill="#ededf0"/><path d="M0 60C90 70 130 40 200 90S330 120 400 80" stroke="#d0d0d6" stroke-width="3" fill="none"/><path d="M120 0L110 300M250 0C240 90 270 200 260 300M0 210C100 190 200 230 400 190" stroke="#d6d6dc" stroke-width="3" fill="none"/><path d="M300 0C320 40 360 60 400 50V0z" fill="#cfe3f3"/><path d="M20 250c20-14 50-8 56 6s-30 30-56 14z" fill="#cfe3f3"/>${[0,1,2,3,4,5].map(i=>`<path d="M${285+i*6} ${130+i*18}C${330} ${120+i*18} ${370} ${140+i*18} 400 ${135+i*18}" stroke="#dcdce0" stroke-width="2" fill="none"/>`).join('')}<g transform="translate(200 105)"><path d="M0 62C-30 28-34 14-34 0a34 34 0 0168 0c0 14-4 28-34 62z" fill="#000"/><circle cy="0" r="20" fill="#a2145f"/></g><circle cx="200" cy="178" r="11" fill="#3a6fe0" stroke="#fff" stroke-width="3"/><text x="340" y="270" font-size="14" font-weight="700" fill="#777">Map sample</text></svg>`}
+function services(){return `<div class="screen">${head('Services',I.plus+I.search)}<div class="scroll"><div style="margin-top:10px"><div class="map">${mapSvg()}</div><div class="cov"><div><span class="a">Network coverage</span><b>5G UC coverage available</b><span class="a">Near you</span></div><div class="g5">5G UC</div></div></div>
+ <div class="hi"><div><span class="a">Home Internet</span><b>Link an existing gateway, or set up a new one</b></div><div class="gw"><i style="width:34px;height:64px;background:#1b1b1d"></i><i style="width:44px;height:58px;background:#f4f4f4;margin-left:-8px;z-index:1"></i><i style="width:36px;height:72px;background:#55555a;margin-left:-8px"></i></div></div>
+ <div class="scam"><span class="a">Scam Shield</span><b>Activate now</b><div class="shield">T</div></div>
+ <div class="h2s">More for you</div><div class="card" style="padding:18px;border-radius:20px;color:var(--sub)">Sample content</div>
+ <div class="pad"></div></div>${nav('services')}</div>`}
+function benefits(){return `<div class="screen">${head('Benefits',`<span class="badge">${I.bookmark}<b>1</b></span>`+I.search)}<div class="scroll"><div class="chips" style="margin-top:2px"><div class="chip t act">Tuesdays</div><div class="chip t">Travel</div><div class="chip t">Dining</div><div class="chip t">Entertainment</div></div>
+ <div class="bc" style="background:linear-gradient(#bfe2f2,#dcedf5)"><div class="gift" style="left:22px;top:46px;width:120px;height:120px;transform:rotate(-14deg);background:repeating-linear-gradient(45deg,#fff,#fff 10px,#e8e0d0 10px,#e8e0d0 20px)"></div><div class="gift" style="left:150px;top:70px;width:140px;height:150px;transform:rotate(-8deg);background:repeating-linear-gradient(90deg,#fff 0 18px,#c8323c 18px 26px,#2b7a4b 26px 44px)"></div><div class="gift" style="left:60px;top:190px;width:100px;height:70px;transform:rotate(-12deg);background:#1f4c55"></div>
+ <div class="ov"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="9" width="16" height="11" rx="1"/><path d="M12 9v11M3 6h18v3H3zM12 6c-3-4-6-2-4 0M12 6c3-4 6-2 4 0"/></svg></div><div><b>Free custom wrapping paper</b><span>The total package.</span><span>Plus tax. $5.99 shipping. Tap for terms.</span></div></div></div>
+ <div class="bc" style="background:linear-gradient(150deg,#c4452c,#8f2a1b)"><div class="gift" style="left:70px;top:30px;width:150px;height:260px;border-radius:22px;transform:rotate(14deg);background:linear-gradient(#8fd2c1 0 10px,#1b1b2c 10px);border:5px solid #8fd2c1"></div><div class="gift" style="right:20px;top:150px;width:110px;height:60px;background:#f2f2f2;transform:rotate(-6deg)"></div>
+ <div class="ov"><div class="ic" style="background:#c0397f"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.500 6 6.500.5-5 4.300 1.600 6.400L12 16.800 6.400 20.200 8 13.800 3 9.500 9.500 9z"/></svg></div><div><b>Free press-on nail set</b><span>Sample benefit.</span><span>Plus tax. Tap for terms.</span></div></div></div>
+ <div class="pad"></div></div>${nav('benefits')}</div>`}
+function account(){const c=S.cur;const nm=c.id==='cur'?'Magenta MAX':c.name;return `<div class="screen">${head('Account',I.gear+I.search)}<div class="scroll">
+ <div style="margin-top:26px;font-size:17px">You're on:</div><div style="font-size:30px;font-weight:700;margin:4px 0 2px;letter-spacing:-.01em">${nm}</div>
+ <div class="tiles" style="margin-top:18px">${tile(I.clip,'Plan details','plan')}${tile(I.swap,'Change plan','change')}${tile(I.plus,'Add Products')}${tile(I.phone,'Add a line')}</div>
+ <div class="h2s" style="margin-top:34px">Billing and payments</div>
+ <div class="bill"><div class="l">Current balance</div><div class="v">${money(c.price)}</div><div style="font-size:16px;line-height:1.4">AutoPay scheduled for <b>${c.next}</b> using <b>Visa *1234</b>.</div>
+ <div class="bars2">${['Aug','Sep','Oct','Nov','Dec'].map((m,i)=>`<div><i style="${i===4&&c.price!==140?'height:'+Math.round(62*c.price/140)+'px':''}"></i>${m}<b>${money(i===4?c.price:140)}</b></div>`).join('')}</div>
+ <button class="lnk">Payment options${I.chev}</button><button class="lnk">View bills${I.chev}</button></div>
+ <div class="pad"></div></div>${nav('account')}</div>`}
+const INCL=()=>{const c=S.cur;return [[`${gb(c.data)} premium data on the Best Mobile Network`,'Premium data keeps full speeds until you reach your monthly allotment.'],[`${c.hot} GB high-speed mobile hotspot`,'Use your phone as a hotspot for laptops and tablets.'],[`${c.str} streaming service${c.str===1?'':'s'} included`,'Pick your service in the app. Sample content.'],['Unlimited talk and text','Nationwide coverage and AutoPay included.']].concat(c.promo?[['Device promotion active','Your $10.00 / month discount stays while you keep an eligible plan.']]:[])};
+function plan_(){const c=S.cur;const nm=c.id==='cur'?'Magenta® MAX':c.name;return `<div class="screen"><div class="hd3"><button class="ib" data-a="toacc" aria-label="Back">${I.back}</button>Plan details</div><div class="scroll">
+ <div style="margin-top:22px;font-size:17px">You're on:</div><div style="font-size:30px;font-weight:700;margin:4px 0 2px;letter-spacing:-.01em">${nm}</div>
+ <div class="tiles" style="margin-top:18px">${tile(I.swap,'Change plan','change')}</div>
+ <div class="h2s" style="margin-top:30px">1 line on this plan</div>
+ <div class="line"><b>Alex Rivera</b><span>(555) 010-0142</span><div class="pill2">Upgrade available</div><div class="mockph"></div></div>
+ <div class="h2s" style="margin-top:34px">What’s included</div>
+ <div class="acc">${INCL().map((r,i)=>`<div class="r ${S.open&&S.open.includes(i)?'o':''}"><button data-a="acc" data-i="${i}">${r[0]}${I.down}</button>${S.open&&S.open.includes(i)?`<p>${r[1]}</p>`:''}</div>`).join('')}</div>
+ <div style="height:30px"></div></div></div>`}
+function promoLine(p){return p.promo?`<span class="inl">${I.chk} Promo kept</span>`:`<span class="inl">${I.warn} Promo lost</span>`}
+function home(){
+  const c=S.cur;
+  return `<div class="screen"><div class="top" style="padding-top:22px"><h1>Home</h1><span style="display:grid;place-items:center">${I.search}</span></div>
+  <div class="scroll"><div class="card" style="margin-top:12px;padding:24px 20px">
+    <div class="sub" style="font-size:13px">Your plan</div><div style="font-size:18px;font-weight:700;margin:2px 0 16px">${c.name}</div>
+    <div class="price">${money(c.price)}<small>/ month</small></div>
+    <div style="margin:14px 0 20px;font-size:14px;${S.overdue?'':'color:var(--sub)'}">${S.overdue?`<span class="warn inl">${I.warn} Payment overdue · ${money(c.price)} due</span>`:`Next payment: ${c.next} · AutoPay on`}</div>
+    <div class="row2" style="margin:0"><button class="btn pri" data-a="change">Change plan</button><button class="btn" data-a="pay">Pay bill</button></div>
+  </div>
+  <h2 style="margin:26px 0 0">Quick actions</h2>
+  <div class="qa"><div>${I.bill}Bill</div><div>${I.usage}Usage</div><div data-a="plan" style="cursor:pointer">${I.phone}My plan</div><div>${I.more}More</div></div>
+  ${S.offer?`<div class="offer"><span class="sub" style="font-size:13px">Offer</span><b>Explore phone savings</b><a>See offer ${I.chev}</a><button class="x" data-a="dismiss" aria-label="Dismiss offer">${I.x.replace('<svg','<svg width="18" height="18"')}</button></div>`:''}
+  <div class="pad"></div></div>
+  ${S.toast?`<div class="toast" role="status">${I.chk}${S.toast}</div>`:''}
+  ${nav('home')}</div>`;
+}
+function compare(){
+  const c=S.cur;
+  if(S.loading) return `<div class="screen">${topbar('Compare plans')}${steps(1,'Compare')}
+  <div class="scroll" style="margin-top:8px"><div class="cur" style="margin-top:12px"><div class="a"><b>Your bill now: ${money(c.price)} / month</b></div></div>
+  <h2 style="font-size:18px">Loading your plans…</h2><p class="sub" style="margin:6px 0 14px;font-size:16px">Your current plan will stay the same while we find your options.</p>
+  ${[1,2,3,4].map(()=>`<div class="sk" style="height:56px"><i></i><i></i><i></i></div>`).join('')}</div>
+  <div class="foot"><div class="sub" style="text-align:center;font-weight:600;font-size:17px">Finding plans…</div><button class="btn" data-a="keep">Keep current plan</button></div></div>`;
+  const L=list3(), p=plan(S.sel);
+  return `<div class="screen cmp">${topbar('Compare plans')}${steps(1,'Compare')}
+  <div class="cur2"><b>Your bill now: ${money(c.price)} / month</b><b class="s2">${c.data===Infinity?'Unlimited':c.data+' GB'} premium data · ${c.hot} GB hotspot</b><span>${c.str} streaming service${c.str===1?'':'s'} · Device promotion ${c.promo?'active':'none'}</span></div>
+  <div class="car" id="car">${L.map(x=>`<div class="pc ${x.id===S.sel?'sel':''}" data-id="${x.id}"><h3>${x.name}</h3><div class="price">${money(x.price)}<small>/ month</small></div><div class="sub dd">${diff(x.price-c.price)}</div>
+   <div class="kv"><div><b>${gb(x.data)}</b><span>Premium data</span></div><div><b>${x.hot} GB</b><span>Hotspot</span></div></div>
+   <div class="sub st ${x.promo?'':'warn'}">${x.str===0?'No streams':x.str+' stream'+(x.str>1?'s':'')} · <span class="inl">${x.promo?I.chk+' Discount kept':I.warn+' Discount lost'}</span></div>
+   <button class="dt2" data-a="detail" data-id="${x.id}">Details</button></div>`).join('')}</div>
+  <div class="dots" id="dots">${L.map(x=>`<i class="${x.id===S.sel?'on':''}"></i>`).join('')}</div>
+  <div class="cta"><button class="link" data-a="all" style="font-size:17px;padding:4px">Compare all plans</button><div class="sub" style="font-size:13px;margin-top:0">${PLANS.length} plans available</div></div>
+  <div class="foot"><button class="btn pri" data-a="choose">Choose selected plan</button><button class="btn" data-a="keep">Keep current plan</button></div></div>`;
+}
+function custom(){
+  const p=plan(S.sel),c=S.cur,t=total();
+  const promoCard=c.promo?(p.promo?`<div class="card" style="padding:16px;border-radius:18px"><div class="sub" style="font-size:15px">Device promotion</div><div class="ok inl" style="font-size:20px;font-weight:700;margin:6px 0">${I.chk.replace('<svg','<svg width="22" height="22"')} Kept</div><div class="sub">Your $10.00 / month discount stays.</div></div>`:`<div class="card" style="padding:16px;border-radius:18px"><div class="sub" style="font-size:15px">Device promotion</div><div class="warn inl" style="font-size:20px;font-weight:700;margin:6px 0">${I.warn.replace('<svg','<svg width="22" height="22"')} Lost</div><div class="sub">Your $10.00 / month discount ends with this plan.</div></div>`):'';
+  return `<div class="screen">${topbar('Customize')}${steps(2,'Customize')}
+  <div class="scroll"><div class="sub" style="margin-top:24px;font-size:15px">Selected plan</div><h2 style="font-size:21px;margin:4px 0 18px">${p.name}</h2>
+  <h2 style="font-size:21px">Make it yours</h2><p class="sub" style="margin:6px 0 12px;font-size:15px">Optional features. Choose only what you need.</p>
+  <button class="tog" data-a="tg" data-k="hot"><span><b>10 GB extra hotspot</b><span class="sub">$5.00 more per month</span></span><span class="cb ${S.hot?'on':''}">${I.chkw}</span></button>
+  <button class="tog" data-a="tg" data-k="alerts"><span><b>Data usage alerts</b><span class="sub">$0.00 per month · No extra cost</span></span><span class="cb ${S.alerts?'on':''}">${I.chkw}</span></button>
+  ${promoCard}</div>
+  <div class="foot" style="padding-top:20px"><div class="sub" style="font-size:15px">New total</div><div class="price" style="margin:6px 0 6px">${money(t)}<small>/ month</small></div><div style="font-size:15px;margin-bottom:6px">${diff(t-c.price).replace('Same price','Same as now')==='Same as now'?'Same as now':diff(t-c.price).replace('per month','than now').replace('more ','more ').replace(' than now',' than now')}</div>
+  <button class="btn pri" data-a="review">Review change</button><div class="note">Plus taxes and fees · Sample prices</div></div></div>`;
+}
+function review(){
+  const p=plan(S.sel),c=S.cur,t=total(),g=[],l=[];
+  if(p.data>c.data)g.push(p.data===Infinity?'Unlimited premium data':`${p.data} GB premium data (was ${gb(c.data)})`);else if(p.data<c.data)l.push(`Premium data drops to ${p.data} GB (was ${gb(c.data)})`);
+  const hot=p.hot+(S.hot?10:0);
+  if(hot>c.hot)g.push(`${hot} GB hotspot (was ${c.hot} GB)`);else if(hot<c.hot)l.push(`Hotspot drops to ${hot} GB (was ${c.hot} GB)`);
+  if(p.str>c.str)g.push(`${p.str} streaming service${p.str>1?'s':''} (was ${c.str})`);else if(p.str<c.str)l.push(p.str===0?'Streaming service removed':`Streaming drops to ${p.str} (was ${c.str})`);
+  if(c.promo&&!p.promo)l.push('$10.00 / month device discount');
+  return `<div class="screen">${topbar('Review')}${steps(3,'Review')}
+  <div class="scroll"><div class="card" style="margin-top:24px;padding:20px 16px"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="sub" style="font-size:17px">Now</span><b style="font-size:17px">${money(c.price)}</b></div>
+   <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:12px"><b style="font-size:17px">New</b><span class="sub">${p.name}${S.hot?' + hotspot':''}</span></div>
+   <div class="price" style="margin:6px 0 10px;font-size:36px">${money(t)}<small style="font-size:14px">/ month</small></div><div style="font-size:15px"><span class="sub">Difference</span> ${diff(t-c.price)}</div></div>
+  <div class="sec">What you gain</div>${g.length?`<ul class="list">${g.map(x=>`<li>${x}</li>`).join('')}</ul>`:'<p class="sub" style="margin:0">No new features.</p>'}
+  <div class="sec" style="margin-top:18px">What you lose</div>${l.length?`<ul class="list warn">${l.map(x=>`<li>${x}</li>`).join('')}</ul>`:'<p style="margin:0;font-size:15.5px">No features or discounts lost.</p>'}
+  <div class="sec" style="margin-top:18px;margin-bottom:2px">Starts: Jan 1</div><div class="sub" style="font-size:15px">Plus taxes and fees</div></div>
+  <div class="foot"><button class="btn pri" data-a="confirm" ${S.confirming?'disabled':''}>${S.confirming?'Confirming…':'Confirm change'}</button><button class="btn" data-a="back">Back</button><button class="link" data-a="keep">Keep current plan</button></div></div>`;
+}
+function errorS(){
+  const p=plan(S.sel),t=total();
+  return `<div class="screen">${topbar('Review')}${steps(3,'Review')}
+  <div class="scroll"><div class="bigicon warn" style="margin-top:28px">${I.warn}</div><h2 class="h1l">We couldn't complete your change. Nothing has changed.</h2>
+  <p class="sub" style="font-size:16px;margin:0 0 20px">Your current plan and ${money(S.cur.price)} monthly bill stay the same. Your choices are saved so you can try again.</p>
+  <div class="card" style="padding:16px;border-radius:20px"><div class="sub" style="font-size:14px">Chosen plan</div><div style="font-weight:700;font-size:18px;margin:6px 0 10px">${p.name}</div><div class="price" style="font-size:36px">${money(t)}<small style="font-size:14px">/ month</small></div><div class="sub" style="margin-top:12px;font-size:14px">Step 3 of 4 · Review</div></div></div>
+  <div class="foot"><button class="btn pri" data-a="retry">Try again</button><button class="btn" data-a="help">Get help</button><div class="note">Support receives your plan and this step.</div></div></div>`;
+}
+function done(){
+  const p=plan(S.sel),c=S.cur,t=p.price+(S.hot?5:0);const d=S.lastDone||{};
+  return `<div class="screen">${topbar('Done')}${steps(4,'Done')}
+  <div class="scroll"><div class="bigicon ok" style="margin-top:26px"><svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="22" cy="22" r="20"/><path d="M12.500 23l6.500 6.500L31.500 15"/></svg></div><h2 class="h1l">Your plan is changed</h2>
+  <div class="card" style="padding:18px 20px;border-radius:24px"><div class="sub" style="font-size:14px">Next bill · Jan 28</div><div class="price" style="margin:10px 0">${money(d.total)}<small>/ month</small></div><div style="font-size:15px">${diff(d.total-d.was)}</div><div class="sub" style="font-size:14px;margin-top:10px">Plus taxes and fees</div></div>
+  <div class="sec" style="margin-top:14px;margin-bottom:6px">What changed</div><div style="font-weight:700;font-size:17px">${p.name}</div><div style="font-weight:700;font-size:17px;margin:10px 0 6px">Starts: Jan 1</div>
+  <ul class="list">${d.g.map(x=>`<li>${x}</li>`).join('')}${d.l.map(x=>`<li class="warn">${x}</li>`).join('')}</ul>${d.promoKept?`<div class="ok inl" style="font-size:14.5px">${I.chk} Device discount kept</div>`:''}</div>
+  <div class="foot"><button class="btn pri" data-a="finish">Back to Home</button><button class="btn" data-a="help">Get help with this change</button><div class="note">Sample confirmation · University concept</div></div></div>`;
+}
+/* sheets */
+function planSheet(id){
+  const p=plan(id),c=S.cur;
+  const promo=c.promo?(p.promo?`<span class="ok inl">${I.chk} Kept</span>`:`<span class="warn inl">${I.warn} Lost</span>`):'—';
+  const rows=[['Monthly total',`<b>${money(c.price)}</b>`,`<b>${money(p.price)}</b>`],['Difference','—',diff(p.price-c.price).replace(' per month','<br>per month')],['Premium data',gb(c.data),gb(p.data)],['Hotspot',c.hot+' GB',p.hot+' GB'],['Streaming',strs(c.str),strs(p.str)],['Device promo',c.promo?'Active':'None',promo]];
+  return `<div class="scrim" data-a="sclose"></div><div class="sheet" role="dialog" aria-label="${p.name} vs current"><div class="hd"><h3>${p.name} vs current</h3><button class="ib" data-a="sclose" aria-label="Close">${I.xb}</button></div>
+  <p style="margin:10px 0 6px">Sample prices · Plus taxes and fees</p><div class="in"><table class="tbl"><tr><th>Feature</th><th>Current</th><th>${p.name}</th></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td class="c1">${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table></div>
+  <button class="btn pri" data-a="choosefrom" data-id="${id}">Choose ${p.name}</button><button class="link" data-a="picks" style="margin-top:6px">What are Picks?</button></div>`;
+}
+function allSheet(){
+  const n=S.multi.length,c=S.cur;
+  return `<div class="scrim" data-a="sclose"></div><div class="sheet dark" style="height:86%" role="dialog" aria-label="All plans"><div class="grab"></div><div class="hd" style="margin-bottom:4px"><h3 style="font-size:28px">All plans</h3><button class="ib" data-a="sclose" aria-label="Close">${I.xb}</button></div>
+  <p style="margin:4px 0 12px">Select 2 or more. Scroll to see all ${PLANS.length} sample plans.</p>
+  <div class="in" style="flex:1"><div class="msc"><b>Current plan</b><b>${money(c.price)} / month</b><span>Always included in your comparison</span></div>
+  ${PLANS.map(x=>{const on=S.multi.includes(x.id);return `<button class="ms ${on?'on':''}" data-a="ms" data-id="${x.id}"><span class="cb sm ${on?'on':''}">${I.chkw}</span><span class="m"><b>${x.name}</b><span>${diff(x.price-c.price)}</span></span><span class="p">${money(x.price)} / month</span></button>`}).join('')}</div>
+  <div class="msf"><div class="r"><span class="n"><b>${n}</b><span class="sub">selected</span></span><span><a data-a="msall">Select all</a><a data-a="msclear">Clear</a></span></div>
+  <button class="btn pri" data-a="side" ${n<2?'disabled':''}>Compare selected plans</button><div class="sub" style="font-size:14px;margin-top:10px">Compare only. Your plan won't change.</div></div></div>`;
+}
+function sideSheet(){
+  const c=S.cur,ps=S.multi.map(plan).sort((a,b)=>a.id.localeCompare(b.id));
+  const cell=(f)=>ps.map(p=>`<td class="sl">${f(p)}</td>`).join('');
+  const promo=p=>c.promo?(p.promo?`<span class="ok inl">${I.chk} Kept</span>`:`<span class="warn inl">${I.warn} Lost</span>`):'—';
+  return `<div class="scrim" data-a="sclose"></div><div class="sheet dark" style="height:86%" role="dialog" aria-label="Compare plans"><div class="grab"></div><div class="hd"><h3 style="font-size:28px">Compare plans</h3><button class="ib" data-a="sclose" aria-label="Close">${I.xb}</button></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span><b style="font-size:20px">${ps.length}</b> <span class="sub">plans selected</span></span><button data-a="all" style="color:var(--pink);font-weight:700;font-size:17px">Edit selection</button></div>
+  <div class="in" style="flex:1"><div class="tw"><table class="tbl big" style="min-width:${120+ (ps.length+1)*92}px"><tr><th>Plan</th><th>Current</th>${ps.map(p=>`<th class="sl">${p.name}</th>`).join('')}</tr>
+  <tr><td>Monthly total</td><td><b>${money(c.price)}</b></td>${cell(p=>`<b>${money(p.price)}</b>`)}</tr>
+  <tr><td>Difference</td><td>—</td>${cell(p=>diff(p.price-c.price).replace(' per month','<br>per month'))}</tr>
+  <tr><td>Premium data</td><td>${gb(c.data)}</td>${cell(p=>gb(p.data))}</tr><tr><td>Hotspot</td><td>${c.hot} GB</td>${cell(p=>p.hot+' GB')}</tr>
+  <tr><td>Streaming</td><td>${strs(c.str)}</td>${cell(p=>strs(p.str))}</tr><tr><td>Device promo</td><td>${c.promo?'Active':'None'}</td>${cell(promo)}</tr></table></div>
+  <p style="font-size:14px;margin:6px 0">Showing ${ps.length} of <b style="color:#fff">${ps.length}</b> selected plans</p><p style="font-size:14px">Your current plan is always included. <button data-a="feat" style="color:var(--pink);font-weight:600">What every plan includes</button></p></div>
+  <button class="btn pri" data-a="sclose" style="margin-top:10px">Done comparing</button></div>`;
+}
+const small=(t,body,btns)=>`<div class="scrim" data-a="${t==='h'?'sclose':'noop'}"></div><div class="sheet" role="dialog">${'<div class="grab"></div>'}${body}${btns}</div>`;
+function discardSheet(){
+  const c=S.screen==='compare';
+  return small('d',`<h3 style="margin-bottom:12px">Discard changes?</h3><p>${c?'Your current plan has not changed. Your plan selection will be cleared.':'Your plan has not changed. If you leave now, your selections will be cleared.'}</p>`,`<button class="btn pri" data-a="sclose">${c?'Continue comparing':'Continue editing'}</button><button class="link" data-a="discard" style="color:#fff;margin-top:6px">Discard changes</button>`);
+}
+const featSheet=()=>small('h',`<h3 style="margin-bottom:12px">All plan features</h3><p style="color:#fff">All sample plans include unlimited talk and text, nationwide coverage and AutoPay.</p><p>Data, hotspot, streaming and device discounts differ as shown in the comparison.</p>`,`<button class="btn pri" data-a="sclose">Back to comparison</button>`);
+const picksSheet=()=>small('h',`<h3 style="margin-bottom:12px">What are Picks?</h3><p style="color:#fff">[Plain-language definition, to be confirmed]</p>`,`<button class="btn pri" data-a="sclose">Got it</button>`);
+function helpSheet(){const p=plan(S.sel);const err=S.screen==='error';return small('h',`<h3 style="margin-bottom:12px">Get help with this change</h3><p>You do not need to start over. Support already receives:</p><div style="font-weight:700;font-size:20px;margin:0 0 12px">${p.name}</div><div style="margin-bottom:14px">Step ${err?3:4} of 4 · ${err?'Review':'Done'}</div><p style="font-size:13.5px;color:var(--sub)">Your optional features are included with this context.</p>`,`<button class="btn pri" data-a="sclose">Back to change</button>`)}
+const SHEETS={plan:()=>planSheet(S.sheet.id),all:allSheet,side:sideSheet,discard:discardSheet,feat:featSheet,picks:picksSheet,help:helpSheet};
+
+function render(){
+  const sc=({home,compare,custom,review,error:errorS,done,shop,services,benefits,account,plan:plan_})[S.screen]();
+  const keep=$('.scroll')?.scrollTop;
+  $('#phone').innerHTML=`<div class="status">${I.status}</div>${sc}${S.sheet?SHEETS[S.sheet.t]():''}`;
+  const sc2=$('.scroll');if(sc2&&keep&&S.keepScroll)sc2.scrollTop=keep;S.keepScroll=false;
+  const car=$('#car');if(car){
+    const gap=16,w=()=>car.querySelector('.pc').offsetWidth+gap,n=list3().length;
+    const idx=()=>Math.min(n-1,Math.max(0,Math.round(car.scrollLeft/w())));
+    const go=(j,smooth=true)=>car.scrollTo({left:Math.min(n-1,Math.max(0,j))*w(),behavior:smooth?'smooth':'auto'});
+    go(Math.max(0,list3().findIndex(x=>x.id===S.sel)),false);
+    let raf=0;
+    const sync=()=>{raf=0;const j=idx(),id=list3()[j].id;if(id!==S.sel){S.sel=id;car.querySelectorAll('.pc').forEach(e=>e.classList.toggle('sel',e.dataset.id===id));document.querySelectorAll('#dots i').forEach((d,k)=>d.classList.toggle('on',k===j))}};
+    car.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(sync)},{passive:true});
+    /* mouse wheel: one card per gesture */
+    let lock=0;
+    car.addEventListener('wheel',e=>{const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?0:e.deltaY;if(!d)return;e.preventDefault();const t=Date.now();if(t-lock<380)return;lock=t;go(idx()+(d>0?1:-1))},{passive:false});
+    /* mouse drag with flick */
+    let dn=false,sx=0,sl=0,lx=0,lt=0,v=0;
+    car.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;dn=true;sx=lx=e.clientX;sl=car.scrollLeft;lt=performance.now();v=0;car.style.scrollSnapType='none';car.style.scrollBehavior='auto';car.classList.add('drag')});
+    window.addEventListener('pointermove',e=>{if(!dn||!car.isConnected)return;const t=performance.now();v=(e.clientX-lx)/Math.max(1,t-lt);lx=e.clientX;lt=t;car.scrollLeft=sl-(e.clientX-sx)});
+    window.addEventListener('pointerup',e=>{if(!dn)return;dn=false;if(!car.isConnected)return;car.classList.remove('drag');car.style.scrollSnapType='';car.style.scrollBehavior='';const moved=e.clientX-sx;let j=idx();if(Math.abs(v)>.4&&Math.abs(moved)>12)j=Math.round(sl/w())+(v<0?1:-1);go(j)});
+    car.addEventListener('click',e=>{if(Math.abs(e.clientX-sx)>8&&e.target.closest('[data-a=detail]'))e.stopPropagation()},true);
+    document.querySelectorAll('#dots i').forEach((d,k)=>d.addEventListener('click',()=>go(k)));
+  }
+  document.querySelectorAll('#jumps button').forEach(b=>b.classList.toggle('on',b.dataset.j===S.screen&&!S.loading));
+  $('#t-fail').classList.toggle('on',S.failNext);$('#t-over').classList.toggle('on',S.overdue);
+}
+function toast(t){S.toast=t;render();later(()=>{S.toast=null;if(S.screen==='home')render()},3000)}
+function goHome(t){timers.forEach(clearTimeout);S.screen='home';S.sheet=null;S.sel=PLANS.find(p=>p.id!==S.cur.id).id;S.hot=false;S.alerts=false;S.loading=false;S.confirming=false;t?toast(t):render()}
+function openCompare(){S.screen='compare';S.loading=true;S.sheet=null;S.sel=list3()[0].id;render();later(()=>{if(S.screen==='compare'){S.loading=false;render()}},1300)}
+function sheet(t,x){S.sheet={t,...x};S.keepScroll=true;render()}
+function confirmChange(){
+  S.confirming=true;render();
+  later(()=>{S.confirming=false;
+    if(S.failNext){S.failNext=false;S.screen='error';render();return}
+    const p=plan(S.sel),c=S.cur,t=total(),g=[],l=[],hot=p.hot+(S.hot?10:0);
+    if(p.data>c.data)g.push(p.data===Infinity?'Unlimited premium data':`${p.data} GB premium data (was ${gb(c.data)})`);
+    if(hot>c.hot)g.push(`${hot} GB hotspot (was ${c.hot} GB)`);
+    if(p.str>c.str)g.push(`${p.str} streaming service${p.str>1?'s':''} (was ${c.str})`);else if(p.str<c.str)l.push(p.str===0?'Streaming service removed':`Streaming drops to ${p.str} (was ${c.str})`);
+    if(p.data<c.data)l.push(`Premium data drops to ${p.data} GB`);
+    if(c.promo&&!p.promo)l.push('$10.00 / month device discount lost');
+    S.lastDone={total:t,was:c.price,g,l,promoKept:c.promo&&p.promo};
+    S.pending={id:p.id,name:p.name,price:t,data:p.data,hot,str:p.str,promo:c.promo&&p.promo,next:'Jan 28'};
+    S.screen='done';render()},700);
+}
+const A={
+ change:openCompare,
+ pay:()=>{if(S.overdue){S.overdue=false;toast('Payment received')}else toast('Bill paid (sample)')},
+ dismiss:()=>{S.offer=false;render()},
+ back:()=>{if(S.screen==='compare')sheet('discard');else{S.screen=S.screen==='custom'?'compare':S.screen==='review'?'custom':'review';render()}},
+ close:()=>{if(S.screen==='done')goHome();else sheet('discard')},
+ discard:()=>goHome('No changes made'),
+ keep:()=>goHome('No changes made'),
+ pick:()=>{},
+ detail:e=>sheet('plan',{id:e.dataset.id}),
+ choose:()=>{S.screen='custom';S.hot=false;S.alerts=false;render()},
+ choosefrom:e=>{S.sel=e.dataset.id;S.screen='custom';S.hot=false;S.alerts=false;S.sheet=null;render()},
+ tg:e=>{S[e.dataset.k]=!S[e.dataset.k];S.keepScroll=true;render()},
+ review:()=>{S.screen='review';render()},
+ confirm:confirmChange,
+ retry:()=>{S.screen='review';render()},
+ help:()=>sheet('help'),
+ finish:()=>{S.cur=S.pending||S.cur;goHome('Plan updated')},
+ all:()=>sheet('all'),
+ ms:e=>{const i=e.dataset.id;S.multi=S.multi.includes(i)?S.multi.filter(x=>x!==i):[...S.multi,i];S.keepScroll=true;const k=$('.sheet .in').scrollTop;render();$('.sheet .in').scrollTop=k},
+ msall:()=>{S.multi=PLANS.map(p=>p.id);const k=$('.sheet .in').scrollTop;render();$('.sheet .in').scrollTop=k},
+ msclear:()=>{S.multi=[];const k=$('.sheet .in').scrollTop;render();$('.sheet .in').scrollTop=k},
+ side:()=>sheet('side'),
+ feat:()=>sheet('feat'),
+ picks:()=>sheet('picks'),
+ sclose:()=>{S.sheet=null;S.keepScroll=true;render()},
+ noop:()=>{},
+ tab:e=>{S.screen=e.dataset.t;S.sheet=null;S.toast=null;S.open=null;render()},
+ plan:()=>{S.screen='plan';S.open=null;render()},
+ toacc:()=>{S.screen='account';render()},
+ acc:e=>{const i=+e.dataset.i;S.open=S.open||[];S.open=S.open.includes(i)?S.open.filter(x=>x!==i):[...S.open,i];S.keepScroll=true;render()},
+ ask:()=>{}
+};
+$('#phone').addEventListener('click',e=>{
+  const t=e.target.closest('[data-a]');if(!t)return;
+  if(t.dataset.a==='pick'&&e.target.closest('[data-a=detail]'))return;
+  A[t.dataset.a]?.(t);
+});
+$('#phone').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset.a==='pick'){e.preventDefault();A.pick(e.target)}});
+/* presenter panel */
+const J=[['home','Home'],['compare','Compare'],['custom','Customize'],['review','Review'],['done','Done'],['error','Error'],['shop','Shop'],['services','Services'],['benefits','Benefits'],['account','Account'],['plan','Plan details']];
+$('#jumps').innerHTML=J.map(j=>`<button class="pb" data-j="${j[0]}">${j[1]}</button>`).join('');
+$('#jumps').addEventListener('click',e=>{
+  const j=e.target.dataset.j;if(!j)return;timers.forEach(clearTimeout);S.sheet=null;S.loading=false;S.confirming=false;
+  if(j==='home'){goHome();return}
+  if(j==='compare'){openCompare();return}
+  if(['shop','services','benefits','account','plan'].includes(j)){S.screen=j;S.open=null;render();return}
+  S.sel='A';S.hot=false;
+  if(j==='done'){const p=plan('A');S.lastDone={total:165,was:S.cur.price,g:['Unlimited premium data','40 GB hotspot (was 15 GB)','2 streaming services (was 1)'],l:[],promoKept:true};S.pending={id:'A',name:'Plan A',price:165,data:Infinity,hot:40,str:2,promo:true,next:'Jan 28'}}
+  S.screen=j;render();
+});
+$('#t-fail').onclick=()=>{S.failNext=!S.failNext;render()};
+$('#t-over').onclick=()=>{S.overdue=!S.overdue;render()};
+$('#t-reset').onclick=()=>{timers.forEach(clearTimeout);fresh();render()};
+$('#gear').onclick=()=>$('#panel').classList.toggle('open');
+render();
+</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
+</body>
+</html>
