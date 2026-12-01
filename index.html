@@ -15,9 +15,14 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font-size:14px}[hidden]{display:none!important}img{max-width:100%}
-@media (max-width:520px){.phone{height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important}}
-html,body{overscroll-behavior:none}</style>
+<style>body{margin:0;font-size:14px}[hidden]{display:none!important}img{max-width:100%}html,body{overscroll-behavior:none}
+@media (max-width:520px){
+ html,body{height:100%;background:#000}
+ .stage{display:block;padding:0!important;min-height:0}
+ .phone-wrap{display:block}
+ .phone{position:fixed!important;top:0;left:0;right:0;bottom:0;width:auto!important;height:auto!important;max-height:none!important;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);border:0!important;border-radius:0!important}
+ .gear,.panel{display:none!important}
+}</style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
 /* Layout: centered phone frame on desktop with a presenter panel beside it; full-screen app on phones */
