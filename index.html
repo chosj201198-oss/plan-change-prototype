@@ -22,6 +22,7 @@
  .phone-wrap{display:block}
  .phone{position:fixed!important;top:0;left:0;right:0;bottom:0;width:auto!important;height:auto!important;max-height:none!important;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);border:0!important;border-radius:0!important}
  .gear,.panel{display:none!important}
+ .standalone .fnav{bottom:-8px}
 }</style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
@@ -631,13 +632,8 @@ $('#gear').onclick=()=>$('#panel').classList.toggle('open');
 render();
 </script>
 <script>
-/* iPhone home-screen apps can report a layout viewport shorter than the screen; size the phone from the real screen height */
-(function(){const p=document.getElementById('phone');
-function fit(){if(innerWidth>520){p.style.height='';p.style.bottom='';return}
- const st=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
- const h=(st&&innerHeight>innerWidth)?Math.max(innerHeight,screen.height):innerHeight;
- p.style.bottom='auto';p.style.height=h+'px'}
-fit();addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,250));addEventListener('pageshow',fit)})();
+/* mark the installed home-screen app so the bottom bar can sit lower there */
+(function(){if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)document.documentElement.classList.add('standalone')})();
 </script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
 </body>
