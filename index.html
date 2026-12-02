@@ -133,7 +133,7 @@ h2{font-size:18px;margin:0;font-weight:700}
 .h1l{font-size:30px;line-height:1.15;font-weight:700;margin:0 0 12px;letter-spacing:-.01em}
 .cur2{flex:none;background:var(--card);padding:10px 16px;margin-top:8px;display:flex;flex-direction:column;gap:2px}
 .cur2 b{font-size:17px}.cur2 .s2{font-size:14px}.cur2 span{color:var(--sub);font-size:14px}
-.car{scroll-behavior:smooth;-webkit-overflow-scrolling:touch;scroll-snap-stop:always;flex:1 1 auto;min-height:200px;max-height:380px;align-items:stretch;overflow-y:hidden;touch-action:pan-x;overscroll-behavior-x:contain;cursor:grab;user-select:none;display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 16px 0;scrollbar-width:none;margin-top:18px}
+.car{margin-top:10px;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;scroll-snap-stop:always;flex:1 1 auto;min-height:200px;max-height:380px;align-items:stretch;overflow-y:hidden;touch-action:pan-x;overscroll-behavior-x:contain;cursor:grab;user-select:none;display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 16px 0;scrollbar-width:none;margin-top:18px}
 .car::-webkit-scrollbar{display:none}.car.drag{cursor:grabbing}
 .pc{transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .35s,border-color .25s;transform:scale(.96);opacity:.7;flex:none;width:calc(100% - 56px);scroll-snap-align:center;scroll-snap-stop:always;background:#212123;border:1.5px solid transparent;border-radius:22px;padding:14px 20px 8px;display:flex;flex-direction:column}
 .pc.sel{border-color:var(--pink);transform:none;opacity:1}
@@ -294,6 +294,13 @@ h2{font-size:18px;margin:0;font-weight:700}
 .send{flex:none;width:44px;height:44px;border-radius:22px;background:var(--mag);display:grid;place-items:center}.send svg{width:20px;height:20px}
 .tr{display:flex;gap:6px;align-items:center}
 .cursw{display:flex;align-items:center;gap:10px;font-size:15px;margin:0 0 6px;padding:6px 0}.cursw .cb.sm{flex:none}
+.fchips{display:flex;gap:8px;flex:none;padding:10px 16px 0;margin:0}.fchips.lf{padding:0 0 12px}
+.fc{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 16px;border-radius:19px;border:1px solid #4a4a4e;font-size:15px;font-weight:600;color:#e8e8ea}.fc svg{width:16px;height:16px}
+.fc.on{background:#fff;color:#000;border-color:#fff}
+.seg{display:flex;flex:none;margin:12px 16px 0;padding:3px;background:#1f1f21;border-radius:12px}.seg button{flex:1;height:36px;border-radius:9px;font-size:15px;font-weight:600;color:var(--sub)}.seg button.on{background:#3a3a3d;color:#fff}
+.tiles2{display:flex;gap:8px;flex:none;padding:12px 16px 0}.tl2{flex:1;display:flex;align-items:center;gap:8px;height:48px;padding:0 12px;border-radius:14px;background:#1f1f21;border:1.5px solid transparent;font-size:15px;font-weight:600;text-align:left}
+.tl2 svg{width:20px;height:20px;flex:none}.tl2 span{flex:1}.tl2 i{width:22px;height:22px;border-radius:11px;border:1.5px solid #5a5a5e;display:grid;place-items:center;flex:none}.tl2.on{border-color:var(--pink)}.tl2.on i{background:var(--mag);border-color:var(--mag)}.tl2 i svg{width:13px;height:13px}
+.msc em{font-style:normal;font-size:12px;font-weight:600;color:var(--pink);border:1px solid var(--pink);border-radius:8px;padding:1px 7px;margin-left:6px;vertical-align:2px}
 /* demo panel */
 .panel{width:260px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;align-self:center;display:flex;flex-direction:column;gap:10px}
 .panel h4{margin:0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
@@ -333,6 +340,8 @@ h2{font-size:18px;margin:0;font-weight:700}
     <div><h4>Presenter</h4><h2>Plan change flow</h2><p>Tap through the phone. Use these to jump to a state or trigger the edge cases.</p></div>
     <h4>Jump to</h4>
     <div class="g" id="jumps"></div>
+    <h4>Filter style</h4>
+    <div class="g" id="fstyle"><button class="pb" data-f="1">1 · Chips</button><button class="pb" data-f="2">2 · Segments</button><button class="pb w" data-f="3">3 · Tiles</button></div>
     <h4>Scenarios</h4>
     <div class="g">
       <button class="pb w" id="t-fail">Next confirm fails</button>
@@ -368,7 +377,8 @@ const HL0={L:['Unlimited premium data on the Best Mobile Network','250GB high-sp
 const highlights=p=>{const t=p.id[0],h=[...HL0[t]];if(p.id.endsWith('S')&&p.id.length===2)h.unshift('Qualifying Student affiliation required.');if(p.scam&&t!=='V')h.push('Scam Shield™');return h};
 const START={...PLANS.find(p=>p.id==='M'),next:'Dec 28'};
 let S;
-function fresh(keep){S={screen:'home',loading:false,sel:'L',hot:false,alerts:false,cur:{...START},toast:null,overdue:keep?keep.overdue:false,failNext:keep?keep.failNext:false,offer:true,sheet:null,multi:['L','S'],viewSel:[],carIds:null,help:{msgs:[],phase:'ai',typing:false,n:0},confirming:false}}
+let FSTYLE=(location.hash.match(/f([123])/)||[0,1])[1]*1;
+function fresh(keep){S={screen:'home',loading:false,sel:'L',hot:false,alerts:false,cur:{...START},toast:null,overdue:keep?keep.overdue:false,failNext:keep?keep.failNext:false,offer:true,sheet:null,multi:['L','S'],viewSel:[],carIds:null,f:{sen:false,stu:false},seg:'all',listF:'all',help:{msgs:[],phase:'ai',typing:false,n:0},confirming:false}}
 fresh();
 const $=s=>document.querySelector(s);
 const money=n=>'$'+n.toFixed(2);
@@ -387,8 +397,11 @@ function diffLines(p,c){const g=[],l=[],hv=x=>x.hot||0;
 const diff=d=>d>0?money(d)+' more per month':d<0?money(-d)+' less per month':'Same price';
 const plan=id=>PLANS.find(p=>p.id===id);
 const POP=['L','M','S','V','M5','S5','L5','V5','LS','MS','SS','VS'];
+const grp=p=>p.id.endsWith('5')?'sen':(p.id.length===2&&p.id.endsWith('S')?'stu':'reg');
+const SEN=['L5','M5','S5','V5'],STU=['LS','MS','SS','VS'];
 const popular=()=>POP.filter(id=>id!==S.cur.id).slice(0,5);
-const carList=()=>(S.carIds||popular()).filter(id=>id!==S.cur.id).map(plan);
+const baseIds=()=>{if(FSTYLE===2)return S.seg==='sen'?SEN:S.seg==='stu'?STU:popular();return [...new Set([...(S.f.sen?SEN:[]),...(S.f.stu?STU:[]),...popular()])].filter(id=>id!==S.cur.id)};
+const carList=()=>(S.carIds||baseIds()).filter(id=>id!==S.cur.id).map(plan);
 const list3=carList;
 const others=()=>PLANS.filter(p=>p.id!==S.cur.id);
 const total=()=>plan(S.sel).price+(S.hot?5:0);
@@ -498,6 +511,11 @@ function home(){
   <div class="pad"></div></div>
   ${nav('home')}</div>`;
 }
+const filterUI=()=>{
+  if(FSTYLE===2)return `<div class="seg" role="tablist">${[['all','Popular'],['sen','55+'],['stu','Student']].map(([k,t])=>`<button role="tab" aria-selected="${S.seg===k}" class="${S.seg===k?'on':''}" data-a="flt" data-k="${k}">${t}</button>`).join('')}</div>`;
+  if(FSTYLE===3)return `<div class="tiles2">${[['sen','55+ plans',I.user],['stu','Student plans',I.star]].map(([k,t,ic])=>`<button class="tl2 ${S.f[k]?'on':''}" role="switch" aria-checked="${S.f[k]}" data-a="flt" data-k="${k}">${ic}<span>${t}</span><i>${S.f[k]?I.chk:''}</i></button>`).join('')}</div>`;
+  return `<div class="fchips">${[['sen','55+'],['stu','Student']].map(([k,t])=>`<button class="fc ${S.f[k]?'on':''}" role="switch" aria-checked="${S.f[k]}" data-a="flt" data-k="${k}">${S.f[k]?I.chk:''}${t}</button>`).join('')}</div>`;
+};
 function compare(){
   const c=S.cur;
   if(S.loading) return `<div class="screen cmp">${topbar('Compare plans')}${steps(1,'Compare')}
@@ -509,11 +527,12 @@ function compare(){
   const L=carList(), more=others().length-L.length;
   return `<div class="screen cmp">${topbar('Compare plans')}${steps(1,'Compare')}
   <div class="cur2"><b>Your bill now: ${money(c.price)} / month</b><b class="s2">${c.data===Infinity?'Unlimited':c.data+' GB'} premium data${c.hot?' · '+c.hot+' GB hotspot':''}</b><span>${pk(c.str)} · Device promotion ${c.promo?'active':'none'}</span></div>
+  ${filterUI()}
   <div class="car" id="car">${L.map(x=>`<div class="pc ${x.id===S.sel?'sel':''}" data-id="${x.id}"><h3>${x.name}</h3><div class="price">${money(x.price)}<small>/ month</small></div><div class="sub dd">${diff(x.price-c.price)}</div>
    <div class="kv"><div><b>${gb(x.data)}</b><span>Premium data</span></div><div><b>${hs(x.hot)}</b><span>Hotspot</span></div></div>
    <div class="sub st ${x.promo?'':'warn'}">${pk(x.str)} · <span class="inl">${x.promo?I.chk+' Discount kept':I.warn+' Discount lost'}</span></div>
    <button class="dt2" data-a="detail" data-id="${x.id}">Details</button></div>`).join('')}
-   <div class="pc vm" data-vm="1" data-a="all" data-mode="view" role="button" tabindex="0"><div class="vmn">${more>0?'+'+more:I.plus}</div><h3>View more plans</h3><p class="sub">${more>0?`${more} more plan${more===1?'':'s'} to browse. Pick the ones you want on this list.`:'Choose which plans appear on this list.'}</p><span class="vmb">View all ${I.chev}</span></div></div>
+   <div class="pc vm" data-vm="1" data-a="all" data-mode="view" role="button" tabindex="0"><div class="vmn">${more>0?'+'+more:I.plus}</div><h3>View more plans</h3><span class="vmb">View all ${I.chev}</span></div></div>
   <div class="dots" id="dots">${L.map(x=>`<i class="${x.id===S.sel?'on':''}"></i>`).join('')}<i></i></div>
   <div class="cta2"><button data-a="all" data-mode="view">View all</button><span class="vdiv"></span><button data-a="all" data-mode="compare">Compare plans</button></div>
   <div class="foot"><button class="btn pri" id="choosebtn" data-a="choose">Choose selected plan</button><button class="btn" data-a="keep">Keep current plan</button></div></div>`;
@@ -568,15 +587,16 @@ function planSheet(id){
   ${sh.all?`<div class="acs">${acc}</div><button class="ulink big" data-a="sless">Show less</button>`:`<button class="ulink big" data-a="sall">See all</button>`}<div style="height:8px"></div></div>
   <button class="btn pri" data-a="choosefrom" data-id="${id}" style="margin-top:10px">Choose this plan</button></div>`;
 }
+const visibleList=()=>others().filter(p=>S.listF==='all'||grp(p)===S.listF);
 function allSheet(){
-  const mode=S.sheet.mode||'compare',view=mode==='view',c=S.cur,cur=c.id;
-  const sel=(view?S.viewSel:S.multi).filter(i=>i!==cur),n=sel.length,list=others();
-  return `<div class="scrim" data-a="sclose"></div><div class="sheet dark" style="height:86%" role="dialog" aria-label="All plans"><div class="grab"></div><div class="hd" style="margin-bottom:4px"><h3 style="font-size:28px">All plans</h3><button class="ib" data-a="sclose" aria-label="Close">${I.xb}</button></div>
-  <p style="margin:4px 0 12px">${view?`Choose the plans to show on your list. Scroll to see all ${list.length} plans.`:`Select 2 or more. Scroll to see all ${list.length} plans.`}</p>
-  <div class="in" style="flex:1"><div class="msc"><b>Current plan · ${c.name}</b><b>${money(c.price)} / month</b><span>${view?'Your plan stays the same':'Always included in your comparison'}</span></div>
-  ${list.map(x=>{const on=sel.includes(x.id);return `<button class="ms ${on?'on':''}" data-a="ms" data-id="${x.id}"><span class="cb sm ${on?'on':''}">${I.chkw}</span><span class="m"><b>${x.name}</b><span>${diff(x.price-c.price)}</span></span><span class="p">${money(x.price)} / month</span></button>`}).join('')}</div>
-  <div class="msf"><div class="r"><span class="n"><b>${n}</b><span class="sub">selected</span></span><span><a data-a="msall">Select all</a><a data-a="msclear">Clear</a></span></div>
-  ${view?`<button class="btn pri" data-a="apply" ${n<1?'disabled':''}>Show ${n} selected plan${n===1?'':'s'}</button><div class="sub" style="font-size:14px;margin-top:10px">Updates your list. Your plan won't change.</div>`:`<button class="btn pri" data-a="side" ${n<2?'disabled':''}>Compare selected plans</button><div class="sub" style="font-size:14px;margin-top:10px">Compare only. Your plan won't change.</div>`}</div></div>`;
+  const mode=S.sheet.mode||'compare',view=mode==='view',c=S.cur,cur=c.id,min=view?1:2;
+  const sel=(view?S.viewSel:S.multi).filter(i=>i!==cur),n=sel.length,list=visibleList();
+  return `<div class="scrim" data-a="sclose"></div><div class="sheet dark" style="height:86%" role="dialog" aria-label="All plans"><div class="grab"></div><div class="hd" style="margin-bottom:8px"><h3 style="font-size:28px">All plans</h3><button class="ib" data-a="sclose" aria-label="Close">${I.xb}</button></div>
+  <div class="fchips lf">${[['all','All'],['sen','55+'],['stu','Student']].map(([k,t])=>`<button class="fc ${S.listF===k?'on':''}" data-a="lf" data-k="${k}">${t}</button>`).join('')}</div>
+  <div class="in" style="flex:1"><div class="msc"><b>${c.name} <em>Current</em></b><b>${money(c.price)} / month</b></div>
+  ${list.map(x=>{const on=sel.includes(x.id);return `<button class="ms ${on?'on':''}" data-a="ms" data-id="${x.id}"><span class="cb sm ${on?'on':''}">${I.chkw}</span><span class="m"><b>${x.name}</b></span><span class="p">${money(x.price)} / month</span></button>`}).join('')}</div>
+  <div class="msf"><div class="r"><span class="n"><b>${n}</b><span class="sub">${n<min?'selected · pick '+min+(view?'+':' or more'):'selected'}</span></span><span><a data-a="msall">Select all</a><a data-a="msclear">Clear</a></span></div>
+  ${view?`<button class="btn pri" data-a="apply" ${n<1?'disabled':''}>Show ${n} selected plan${n===1?'':'s'}</button>`:`<button class="btn pri" data-a="side" ${n<2?'disabled':''}>Compare selected plans</button>`}</div></div>`;
 }
 function sideSheet(){
   const c=S.cur,ps=S.multi.filter(i=>i!==S.cur.id).map(plan).sort((a,b)=>PLANS.indexOf(a)-PLANS.indexOf(b)),sc=!!S.showCur;
@@ -610,27 +630,27 @@ function chatHtml(){const H=S.help,last=H.msgs.length-1;
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function helpSheet(){const H=S.help,cx=helpCtx();
   if(H.msgs.length&&!H.msgs.some(m=>m.r==='me'))H.msgs.length=0;
-  if(!H.msgs.length)H.msgs.push({r:'ai',t:`Hi, I'm the T-Life assistant (AI). I can see you're changing to ${cx.plan} (${cx.step}). What's going wrong?`,chips:HQ});
-  return `<div class="scrim" data-a="sclose"></div><div class="sheet dark help" style="height:90%" role="dialog" aria-label="Get help with this change"><div class="grab"></div><div class="hd" style="align-items:flex-start"><div><h3 style="font-size:21px;line-height:1.2">Get help with this change</h3><div class="sub" style="font-size:13.5px;margin-top:3px">${cx.plan} · ${cx.step}<br>Shared with support automatically</div></div><button class="ib" data-a="sclose" aria-label="Close">${I.xb}</button></div>
+  if(!H.msgs.length)H.msgs.push({r:'ai',t:`Hi, I'm the T-Life AI assistant. What's going wrong?`,chips:HQ});
+  return `<div class="scrim" data-a="sclose"></div><div class="sheet dark help" style="height:90%" role="dialog" aria-label="Get help with this change"><div class="grab"></div><div class="hd" style="align-items:flex-start"><div><h3 style="font-size:21px;line-height:1.2">Get help with this change</h3><div class="sub" style="font-size:14px;margin-top:3px">${cx.plan} · ${cx.step.replace(/ · .*/,'')}</div></div><button class="ib" data-a="sclose" aria-label="Close">${I.xb}</button></div>
   <div class="in chat" id="chat">${chatHtml()}</div>
   <div class="hfoot"><div class="hlinks" id="hlinks">${helpLinks()}</div><form id="hform" autocomplete="off"><input id="hin" type="text" placeholder="${H.phase==='human'?'Message the specialist':'Describe the problem'}" enterkeyhint="send" aria-label="Message"><button type="submit" class="send" aria-label="Send">${I.send}</button></form></div></div>`;
 }
 const helpLinks=()=>S.help.phase==='ai'?`<button class="ulink" data-a="human">Talk to a person</button><button class="ulink" data-a="callback">Request a call</button>`:S.help.phase==='wait'?`<span class="sub">Connecting you to a specialist…</span>`:`<button class="ulink" data-a="callback">Request a call</button><button class="ulink" data-a="sclose">Back to change</button>`;
 function updateChat(){const c=$('#chat');if(!c)return;c.innerHTML=chatHtml();c.scrollTop=c.scrollHeight;const l=$('#hlinks');if(l)l.innerHTML=helpLinks();const i=$('#hin');if(i)i.placeholder=S.help.phase==='human'?'Message the specialist':'Describe the problem'}
 function aiAnswer(t){const l=t.toLowerCase(),p=plan(S.sel),tot=total(),cur=S.cur;
-  if(/price|cost|bill|pay|\$|expect/.test(l))return `Thanks, that helps. ${p.name} is ${money(tot)} a month for 1 line with AutoPay${S.hot?', including the $5 watch or tablet line you added':''}. Taxes, fees and up to $35 device connection charge per line are extra. Your current ${money(cur.price)} stays the same until the change starts on Jan 1.`;
-  if(/discount|promo|lost|deal/.test(l))return cur.promo&&!p.promo?`${p.name} doesn't keep your $10.00 / month device discount. You can go back and pick a plan with Picks, like T-Mix Standard or higher, to keep it.`:`Your $10.00 / month device discount is kept on ${p.name}, so nothing changes there.`;
-  if(/continue|stuck|error|fail|can't|cant|won't|wont|work/.test(l))return `Sorry about that. Nothing on your account has changed, and your choices are saved. You can try again from the Review step.`;
-  return `Thanks for explaining. I've noted "${t}" with your plan and step, so you won't need to repeat it.`}
+  if(/price|cost|bill|pay|\$|expect/.test(l))return `${p.name} is ${money(tot)} a month with AutoPay${S.hot?' (includes the $5 watch line)':''}, plus taxes and fees. Your ${money(cur.price)} stays the same until Jan 1.`;
+  if(/discount|promo|lost|deal/.test(l))return cur.promo&&!p.promo?`${p.name} doesn't keep your $10.00 / month device discount. Pick a plan with Picks to keep it.`:`Your $10.00 / month device discount is kept on ${p.name}.`;
+  if(/continue|stuck|error|fail|can't|cant|won't|wont|work/.test(l))return `Sorry about that. Nothing has changed and your choices are saved. You can try again.`;
+  return `Thanks. I've noted that with your plan and step.`}
 function pushHelp(m,ms){const H=S.help;H.typing=true;updateChat();later(()=>{H.typing=false;H.msgs.push(m);updateChat()},ms)}
 function sendHelp(text){const H=S.help,inp=$('#hin');text=(text||(inp&&inp.value)||'').trim();if(!text||H.typing)return;if(inp)inp.value='';
   H.msgs.forEach(m=>delete m.chips);H.msgs.push({r:'me',t:text});H.issue=H.issue||text;
-  if(H.phase==='ai')pushHelp({r:'ai',t:aiAnswer(text)+' Did that answer your question?',chips:['Yes, that helps','Talk to a person']},1100);
-  else if(H.phase==='human'){const R=['Thanks, I\'m looking at your account now. This takes about a minute.','I\'ve checked. Your change is saved and nothing has been charged. You can finish from the Review step, and I\'ll stay in this chat while you do.','Anything else I can help with today?'];pushHelp({r:'ag',who:'Dana',t:R[Math.min(H.n++,R.length-1)]},1500)}
+  if(H.phase==='ai')pushHelp({r:'ai',t:aiAnswer(text)+' Did that help?',chips:['Yes, that helps','Talk to a person']},1100);
+  else if(H.phase==='human'){const R=['Thanks, checking your account now. About a minute.','All set. Your change is saved and nothing was charged. I\'ll stay here while you finish.','Anything else I can help with?'];pushHelp({r:'ag',who:'Dana',t:R[Math.min(H.n++,R.length-1)]},1500)}
   else updateChat()}
 function startHuman(){const H=S.help,cx=helpCtx();if(H.phase!=='ai')return;H.msgs.forEach(m=>delete m.chips);H.phase='wait';
-  H.msgs.push({r:'sys',t:'Connecting you to a T-Mobile specialist. About 2 minutes.'},{r:'card',plan:cx.plan,price:cx.price,step:cx.step,issue:H.issue||'Not described yet'});updateChat();
-  later(()=>{H.phase='human';H.msgs.push({r:'sys',t:'Dana joined the chat'});updateChat();pushHelp({r:'ag',who:'Dana',t:`Hi, I'm Dana, a T-Mobile specialist. I've read your chat with the assistant, so you don't need to repeat it. I can see ${cx.plan} (${cx.step})${H.issue?`, and that you said "${esc(H.issue)}"`:''}. How can I help?`},1200)},2200)}
+  H.msgs.push({r:'sys',t:'Connecting you to a specialist · about 2 min'},{r:'card',plan:cx.plan,price:cx.price,step:cx.step,issue:H.issue||'Not described yet'});updateChat();
+  later(()=>{H.phase='human';H.msgs.push({r:'sys',t:'Dana joined the chat'});updateChat();pushHelp({r:'ag',who:'Dana',t:`Hi, I'm Dana from T-Mobile support. I've read your chat, so no need to repeat it. How can I help?`},1200)},2200)}
 const SHEETS={plan:()=>planSheet(S.sheet.id),all:allSheet,side:sideSheet,discard:discardSheet,feat:featSheet,picks:picksSheet,help:helpSheet};
 
 function sheetHtml(fresh){let h=S.sheet?SHEETS[S.sheet.t]():'';if(!fresh)h=h.replace('class="scrim"','class="scrim na"').replace('class="sheet','class="sheet na');return h}
@@ -664,12 +684,12 @@ function render(){
     document.querySelectorAll('#dots i').forEach((d,k)=>d.addEventListener('click',()=>go(k)));
   }
   document.querySelectorAll('#jumps button').forEach(b=>b.classList.toggle('on',b.dataset.j===S.screen&&!S.loading));
-  $('#t-fail').classList.toggle('on',S.failNext);$('#t-over').classList.toggle('on',S.overdue);
+  document.querySelectorAll('#fstyle button').forEach(b=>b.classList.toggle('on',+b.dataset.f===FSTYLE));$('#t-fail').classList.toggle('on',S.failNext);$('#t-over').classList.toggle('on',S.overdue);
 }
 function toast(t){S.toast=t;render();later(()=>{S.toast=null;document.querySelector('#phone .toast')?.remove()},3000)}
 function goBack(t){timers.forEach(clearTimeout);S.screen=S.origin||'home';S.origin='home';S.sheet=null;S.sel=PLANS.find(p=>p.id!==S.cur.id).id;S.hot=false;S.alerts=false;S.loading=false;S.confirming=false;t?toast(t):render()}
 function goHome(t){timers.forEach(clearTimeout);S.origin='home';S.screen='home';S.sheet=null;S.sel=PLANS.find(p=>p.id!==S.cur.id).id;S.hot=false;S.alerts=false;S.loading=false;S.confirming=false;t?toast(t):render()}
-function openCompare(){S.carIds=null;S.help={msgs:[],phase:'ai',typing:false,n:0};S.screen='compare';S.loading=true;S.sheet=null;S.sel=list3()[0].id;render();later(()=>{if(S.screen==='compare'){S.loading=false;render()}},1300)}
+function openCompare(){S.carIds=null;S.f={sen:false,stu:false};S.seg='all';S.listF='all';S.help={msgs:[],phase:'ai',typing:false,n:0};S.screen='compare';S.loading=true;S.sheet=null;S.sel=list3()[0].id;render();later(()=>{if(S.screen==='compare'){S.loading=false;render()}},1300)}
 function sheet(t,x){S.sheet={t,...x};renderSheet(true)}
 function confirmChange(){
   S.confirming=true;render();
@@ -700,12 +720,14 @@ const A={
  finish:()=>{S.cur=S.pending||S.cur;S.carIds=null;goHome('Plan updated')},
  all:e=>{const m=(e&&e.dataset&&e.dataset.mode)||'compare';if(m==='view')S.viewSel=carList().map(p=>p.id);else{const ok=S.multi.filter(i=>i!==S.cur.id);S.multi=ok.length>=2?ok:carList().slice(0,2).map(p=>p.id)}sheet('all',{mode:m})},
  tcur:()=>{S.showCur=!S.showCur;const k=$('.sheet .in').scrollTop;renderSheet();$('.sheet .in').scrollTop=k},
+ flt:e=>{const k=e.dataset.k;if(FSTYLE===2)S.seg=k;else S.f[k]=!S.f[k];S.carIds=null;const L=carList();S.sel=L[0]?L[0].id:S.sel;render()},
+ lf:e=>{S.listF=e.dataset.k;const k=$('.sheet .in').scrollTop;renderSheet();$('.sheet .in').scrollTop=0},
  apply:()=>{const ids=PLANS.map(p=>p.id).filter(i=>S.viewSel.includes(i)&&i!==S.cur.id);if(!ids.length)return;S.carIds=ids;S.sel=ids[0];S.sheet=null;render()},
  human:()=>startHuman(),
  callback:()=>{const H=S.help;H.msgs.push({r:'sys',t:'Call requested. A specialist will call within 15 minutes (sample).'});updateChat()},
- hchip:e=>{const t=e.dataset.t;if(t==='Talk to a person'){S.help.msgs.forEach(m=>delete m.chips);S.help.msgs.push({r:'me',t});startHuman()}else if(t==='Yes, that helps'){S.help.msgs.forEach(m=>delete m.chips);S.help.msgs.push({r:'me',t},{r:'ai',t:'Great. I\'m here if anything else comes up. You can go back and finish your change.'});updateChat()}else sendHelp(t)},
+ hchip:e=>{const t=e.dataset.t;if(t==='Talk to a person'){S.help.msgs.forEach(m=>delete m.chips);S.help.msgs.push({r:'me',t});startHuman()}else if(t==='Yes, that helps'){S.help.msgs.forEach(m=>delete m.chips);S.help.msgs.push({r:'me',t},{r:'ai',t:'Great. I\'m here if you need me.'});updateChat()}else sendHelp(t)},
  ms:e=>{const k0=S.sheet.mode==='view'?'viewSel':'multi',i=e.dataset.id;S[k0]=S[k0].includes(i)?S[k0].filter(x=>x!==i):[...S[k0],i];const k=$('.sheet .in').scrollTop;renderSheet();$('.sheet .in').scrollTop=k},
- msall:()=>{const k0=S.sheet.mode==='view'?'viewSel':'multi';S[k0]=others().map(p=>p.id);const k=$('.sheet .in').scrollTop;renderSheet();$('.sheet .in').scrollTop=k},
+ msall:()=>{const k0=S.sheet.mode==='view'?'viewSel':'multi';S[k0]=[...new Set([...S[k0],...visibleList().map(p=>p.id)])];const k=$('.sheet .in').scrollTop;renderSheet();$('.sheet .in').scrollTop=k},
  msclear:()=>{const k0=S.sheet.mode==='view'?'viewSel':'multi';S[k0]=[];const k=$('.sheet .in').scrollTop;renderSheet();$('.sheet .in').scrollTop=k},
  side:()=>sheet('side'),
  feat:()=>sheet('feat'),
@@ -740,6 +762,8 @@ $('#jumps').addEventListener('click',e=>{
   if(j==='done'){const p=plan('L'),{g,l}=diffLines(p,S.cur);S.lastDone={total:p.price,was:S.cur.price,g,l,promoKept:true};S.pending={...p,next:'Jan 28'}}
   S.screen=j;render();
 });
+$('#fstyle').addEventListener('click',e=>{const f=+e.target.dataset.f;if(!f)return;FSTYLE=f;history.replaceState(null,'','#f'+f);S.carIds=null;S.f={sen:false,stu:false};S.seg='all';if(S.screen==='compare'&&!S.loading){S.sel=carList()[0].id}render()});
+addEventListener('hashchange',()=>{const m=location.hash.match(/f([123])/);if(m){FSTYLE=+m[1];S.carIds=null;render()}});
 $('#t-fail').onclick=()=>{S.failNext=!S.failNext;render()};
 $('#t-over').onclick=()=>{S.overdue=!S.overdue;render()};
 $('#t-reset').onclick=()=>{timers.forEach(clearTimeout);fresh();render()};
