@@ -469,7 +469,6 @@ function home(){
   <div class="qa"><div>${I.bill}Bill</div><div>${I.usage}Usage</div><div data-a="plan" style="cursor:pointer">${I.phone}My plan</div><div>${I.more}More</div></div>
   ${S.offer?`<div class="offer"><span class="sub" style="font-size:13px">Offer</span><b>Explore phone savings</b><a>See offer ${I.chev}</a><button class="x" data-a="dismiss" aria-label="Dismiss offer">${I.x.replace('<svg','<svg width="18" height="18"')}</button></div>`:''}
   <div class="pad"></div></div>
-  ${S.toast?`<div class="toast" role="status">${I.chk}${S.toast}</div>`:''}
   ${nav('home')}</div>`;
 }
 function compare(){
@@ -581,7 +580,7 @@ function render(){
   let sc=({home,compare,custom,review,error:errorS,done,shop,services,benefits,account,plan:plan_})[S.screen]();
   if(S.screen!==lastScreen&&lastScreen!==null)sc=sc.replace('class="screen','class="screen sin');lastScreen=S.screen;
   const keep=$('.scroll')?.scrollTop;
-  $('#phone').innerHTML=`<div class="status">${I.status}</div>${sc}${sheetHtml(false)}`;
+  $('#phone').innerHTML=`<div class="status">${I.status}</div>${sc}${S.toast?`<div class="toast" role="status">${I.chk}${S.toast}</div>`:''}${sheetHtml(false)}`;
   const sc2=$('.scroll');if(sc2&&keep&&S.keepScroll)sc2.scrollTop=keep;S.keepScroll=false;
   const car=$('#car');if(car){
     const gap=16,w=()=>car.querySelector('.pc').offsetWidth+gap,n=list3().length;
@@ -605,8 +604,9 @@ function render(){
   document.querySelectorAll('#jumps button').forEach(b=>b.classList.toggle('on',b.dataset.j===S.screen&&!S.loading));
   $('#t-fail').classList.toggle('on',S.failNext);$('#t-over').classList.toggle('on',S.overdue);
 }
-function toast(t){S.toast=t;render();later(()=>{S.toast=null;if(S.screen==='home')render()},3000)}
-function goHome(t){timers.forEach(clearTimeout);S.screen='home';S.sheet=null;S.sel=PLANS.find(p=>p.id!==S.cur.id).id;S.hot=false;S.alerts=false;S.loading=false;S.confirming=false;t?toast(t):render()}
+function toast(t){S.toast=t;render();later(()=>{S.toast=null;document.querySelector('#phone .toast')?.remove()},3000)}
+function goBack(t){timers.forEach(clearTimeout);S.screen=S.origin||'home';S.origin='home';S.sheet=null;S.sel=PLANS.find(p=>p.id!==S.cur.id).id;S.hot=false;S.alerts=false;S.loading=false;S.confirming=false;t?toast(t):render()}
+function goHome(t){timers.forEach(clearTimeout);S.origin='home';S.screen='home';S.sheet=null;S.sel=PLANS.find(p=>p.id!==S.cur.id).id;S.hot=false;S.alerts=false;S.loading=false;S.confirming=false;t?toast(t):render()}
 function openCompare(){S.screen='compare';S.loading=true;S.sheet=null;S.sel=list3()[0].id;render();later(()=>{if(S.screen==='compare'){S.loading=false;render()}},1300)}
 function sheet(t,x){S.sheet={t,...x};renderSheet(true)}
 function confirmChange(){
@@ -619,13 +619,13 @@ function confirmChange(){
     S.screen='done';render()},700);
 }
 const A={
- change:openCompare,
+ change:()=>{S.origin=S.screen;openCompare()},
  pay:()=>{if(S.overdue){S.overdue=false;toast('Payment received')}else toast('Bill paid (sample)')},
  dismiss:()=>{S.offer=false;render()},
  back:()=>{if(S.screen==='compare')sheet('discard');else{S.screen=S.screen==='custom'?'compare':S.screen==='review'?'custom':'review';render()}},
  close:()=>{if(S.screen==='done')goHome();else sheet('discard')},
- discard:()=>goHome('No changes made'),
- keep:()=>goHome('No changes made'),
+ discard:()=>goBack('No changes made'),
+ keep:()=>goBack('No changes made'),
  pick:()=>{},
  detail:e=>sheet('plan',{id:e.dataset.id,all:false,open:[0,1]}),
  choose:()=>{S.screen='custom';S.hot=false;S.alerts=false;render()},
