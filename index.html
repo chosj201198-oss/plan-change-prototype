@@ -292,6 +292,8 @@ h2{font-size:18px;margin:0;font-weight:700}
 .hlinks{display:flex;gap:20px;margin-bottom:10px;min-height:20px}.hlinks .ulink{font-size:14.5px}
 #hform{display:flex;gap:8px}#hin{flex:1;min-width:0;height:44px;border-radius:22px;border:1px solid #4a4a4e;background:#1f1f21;color:#fff;padding:0 16px;font-size:16px;font-family:inherit}#hin:focus{outline:2px solid var(--pink);outline-offset:1px}
 .send{flex:none;width:44px;height:44px;border-radius:22px;background:var(--mag);display:grid;place-items:center}.send svg{width:20px;height:20px}
+.tr{display:flex;gap:6px;align-items:center}
+.cursw{display:flex;align-items:center;gap:10px;font-size:15px;margin:0 0 6px;padding:6px 0}.cursw .cb.sm{flex:none}
 /* demo panel */
 .panel{width:260px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;align-self:center;display:flex;flex-direction:column;gap:10px}
 .panel h4{margin:0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
@@ -421,11 +423,12 @@ const I={
  dev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="11" height="9" rx="1.500"/><rect x="14" y="9" width="7" height="11" rx="1.500"/></svg>',
  card:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5.500" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg>',
  down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg>',
+ help:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.600 9.500a2.500 2.500 0 114 2c-.9.6-1.600 1-1.600 2.100M12 16.800v.1"/></svg>',
  send:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
  chev:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
  status:'<span>9:41</span><span style="display:flex;gap:6px;align-items:center"><svg viewBox="0 0 18 12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="5" y="5.500" width="3" height="6.500" rx=".8"/><rect x="10" y="3" width="3" height="9" rx=".8"/><rect x="15" y="0" width="3" height="12" rx=".8"/></svg><svg viewBox="0 0 26 12" fill="none" stroke="#fff" stroke-width="1"><rect x=".5" y=".5" width="22" height="11" rx="3.200"/><rect x="2" y="2" width="19" height="8" rx="2" fill="#fff" stroke="none"/></svg></span>'
 };
-const topbar=(title,back=true)=>`<div class="top"><div class="t">${back?`<button class="ib" data-a="back" aria-label="Back">${I.back}</button>`:''}<h1>${title}</h1></div><button class="ib" data-a="close" aria-label="Close">${I.x}</button></div>`;
+const topbar=(title,back=true)=>`<div class="top"><div class="t">${back?`<button class="ib" data-a="back" aria-label="Back">${I.back}</button>`:''}<h1>${title}</h1></div><div class="tr"><button class="ib" data-a="help" aria-label="Get help">${I.help}</button><button class="ib" data-a="close" aria-label="Close">${I.x}</button></div></div>`;
 const steps=(n,label)=>`<div class="steps"><div class="lbl"><span>Step ${n} of 4 · ${label}</span></div><div class="bars">${[1,2,3,4].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div></div>`;
 const stepsC=(n,label,right)=>`<div class="steps"><div class="lbl"><span>Step ${n} of 4 · ${label}</span>${right?`<span>${right}</span>`:''}</div><div class="bars">${[1,2,3,4].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div></div>`;
 
@@ -576,17 +579,15 @@ function allSheet(){
   ${view?`<button class="btn pri" data-a="apply" ${n<1?'disabled':''}>Show ${n} selected plan${n===1?'':'s'}</button><div class="sub" style="font-size:14px;margin-top:10px">Updates your list. Your plan won't change.</div>`:`<button class="btn pri" data-a="side" ${n<2?'disabled':''}>Compare selected plans</button><div class="sub" style="font-size:14px;margin-top:10px">Compare only. Your plan won't change.</div>`}</div></div>`;
 }
 function sideSheet(){
-  const c=S.cur,ps=S.multi.filter(i=>i!==S.cur.id).map(plan).sort((a,b)=>PLANS.indexOf(a)-PLANS.indexOf(b));
-  const cell=(f)=>ps.map(p=>`<td class="sl">${f(p)}</td>`).join('');
+  const c=S.cur,ps=S.multi.filter(i=>i!==S.cur.id).map(plan).sort((a,b)=>PLANS.indexOf(a)-PLANS.indexOf(b)),sc=!!S.showCur;
   const promo=p=>c.promo?(p.promo?`<span class="ok inl">${I.chk} Kept</span>`:`<span class="warn inl">${I.warn} Lost</span>`):'—';
+  const rows=[['Monthly total',`<b>${money(c.price)}</b>`,p=>`<b>${money(p.price)}</b>`],['Difference','—',p=>diff(p.price-c.price).replace(' per month','<br>per month')],['Premium data',gb(c.data),p=>gb(p.data)],['Hotspot',hs(c.hot),p=>hs(p.hot)],['Picks',pk(c.str),p=>pk(p.str)],['Video',vd(c),vd],['Device promo',c.promo?'Active':'None',promo]];
+  const tr=rows.map(r=>`<tr><td>${r[0]}</td>${sc?`<td>${r[1]}</td>`:''}${ps.map(p=>`<td class="sl">${r[2](p)}</td>`).join('')}</tr>`).join('');
   return `<div class="scrim" data-a="sclose"></div><div class="sheet dark" style="height:86%" role="dialog" aria-label="Compare plans"><div class="grab"></div><div class="hd"><h3 style="font-size:28px">Compare plans</h3><button class="ib" data-a="sclose" aria-label="Close">${I.xb}</button></div>
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span><b style="font-size:20px">${ps.length}</b> <span class="sub">plans selected</span></span><button data-a="all" style="color:var(--pink);font-weight:700;font-size:17px">Edit selection</button></div>
-  <div class="in" style="flex:1"><div class="tw"><table class="tbl big" style="min-width:${120+ (ps.length+1)*92}px"><tr><th>Plan</th><th>Current</th>${ps.map(p=>`<th class="sl">${p.short}</th>`).join('')}</tr>
-  <tr><td>Monthly total</td><td><b>${money(c.price)}</b></td>${cell(p=>`<b>${money(p.price)}</b>`)}</tr>
-  <tr><td>Difference</td><td>—</td>${cell(p=>diff(p.price-c.price).replace(' per month','<br>per month'))}</tr>
-  <tr><td>Premium data</td><td>${gb(c.data)}</td>${cell(p=>gb(p.data))}</tr><tr><td>Hotspot</td><td>${hs(c.hot)}</td>${cell(p=>hs(p.hot))}</tr>
-  <tr><td>Picks</td><td>${pk(c.str)}</td>${cell(p=>pk(p.str))}</tr><tr><td>Video</td><td>${vd(c)}</td>${cell(vd)}</tr><tr><td>Device promo</td><td>${c.promo?'Active':'None'}</td>${cell(promo)}</tr></table></div>
-  <p style="font-size:14px;margin:6px 0">Showing ${ps.length} of <b style="color:#fff">${ps.length}</b> selected plans</p><p style="font-size:14px">Your current plan is always included. <button data-a="feat" style="color:var(--pink);font-weight:600">What every plan includes</button></p></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span><b style="font-size:20px">${ps.length}</b> <span class="sub">plans selected</span></span><button data-a="all" style="color:var(--pink);font-weight:700;font-size:17px">Edit selection</button></div>
+  <button class="cursw" data-a="tcur" role="switch" aria-checked="${sc}"><span class="cb sm ${sc?'on':''}">${I.chkw}</span>Show my current plan</button>
+  <div class="in" style="flex:1"><div class="tw"><table class="tbl big" style="min-width:${110+(ps.length+(sc?1:0))*92}px"><tr><th>Plan</th>${sc?'<th>Current</th>':''}${ps.map(p=>`<th class="sl">${p.short}</th>`).join('')}</tr>${tr}</table></div>
+  <p style="font-size:14px;margin:6px 0">Showing <b style="color:#fff">${ps.length}</b> selected plan${ps.length===1?'':'s'}</p><p style="font-size:14px">${sc?'Your current plan is shown for reference.':`Differences are compared with your current plan, ${c.name} at ${money(c.price)}.`} <button data-a="feat" style="color:var(--pink);font-weight:600">What every plan includes</button></p></div>
   <button class="btn pri" data-a="sclose" style="margin-top:10px">Done comparing</button></div>`;
 }
 const small=(t,body,btns)=>`<div class="scrim" data-a="${t==='h'?'sclose':'noop'}"></div><div class="sheet" role="dialog">${'<div class="grab"></div>'}${body}${btns}</div>`;
@@ -608,6 +609,7 @@ function chatHtml(){const H=S.help,last=H.msgs.length-1;
 }
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function helpSheet(){const H=S.help,cx=helpCtx();
+  if(H.msgs.length&&!H.msgs.some(m=>m.r==='me'))H.msgs.length=0;
   if(!H.msgs.length)H.msgs.push({r:'ai',t:`Hi, I'm the T-Life assistant (AI). I can see you're changing to ${cx.plan} (${cx.step}). What's going wrong?`,chips:HQ});
   return `<div class="scrim" data-a="sclose"></div><div class="sheet dark help" style="height:90%" role="dialog" aria-label="Get help with this change"><div class="grab"></div><div class="hd" style="align-items:flex-start"><div><h3 style="font-size:21px;line-height:1.2">Get help with this change</h3><div class="sub" style="font-size:13.5px;margin-top:3px">${cx.plan} · ${cx.step}<br>Shared with support automatically</div></div><button class="ib" data-a="sclose" aria-label="Close">${I.xb}</button></div>
   <div class="in chat" id="chat">${chatHtml()}</div>
@@ -697,6 +699,7 @@ const A={
  help:()=>sheet('help'),
  finish:()=>{S.cur=S.pending||S.cur;S.carIds=null;goHome('Plan updated')},
  all:e=>{const m=(e&&e.dataset&&e.dataset.mode)||'compare';if(m==='view')S.viewSel=carList().map(p=>p.id);else{const ok=S.multi.filter(i=>i!==S.cur.id);S.multi=ok.length>=2?ok:carList().slice(0,2).map(p=>p.id)}sheet('all',{mode:m})},
+ tcur:()=>{S.showCur=!S.showCur;const k=$('.sheet .in').scrollTop;renderSheet();$('.sheet .in').scrollTop=k},
  apply:()=>{const ids=PLANS.map(p=>p.id).filter(i=>S.viewSel.includes(i)&&i!==S.cur.id);if(!ids.length)return;S.carIds=ids;S.sel=ids[0];S.sheet=null;render()},
  human:()=>startHuman(),
  callback:()=>{const H=S.help;H.msgs.push({r:'sys',t:'Call requested. A specialist will call within 15 minutes (sample).'});updateChat()},
