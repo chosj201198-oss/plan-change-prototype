@@ -586,11 +586,11 @@ function render(){
     let lock=0;
     car.addEventListener('wheel',e=>{const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?0:e.deltaY;if(!d)return;e.preventDefault();const t=Date.now();if(t-lock<380)return;lock=t;go(idx()+(d>0?1:-1))},{passive:false});
     /* mouse drag with flick */
-    let dn=false,sx=0,sl=0,lx=0,lt=0,v=0;
-    car.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;dn=true;sx=lx=e.clientX;sl=car.scrollLeft;lt=performance.now();v=0;car.style.scrollSnapType='none';car.style.scrollBehavior='auto';car.classList.add('drag')});
-    window.addEventListener('pointermove',e=>{if(!dn||!car.isConnected)return;const t=performance.now();v=(e.clientX-lx)/Math.max(1,t-lt);lx=e.clientX;lt=t;car.scrollLeft=sl-(e.clientX-sx)});
-    window.addEventListener('pointerup',e=>{if(!dn)return;dn=false;if(!car.isConnected)return;car.classList.remove('drag');car.style.scrollSnapType='';car.style.scrollBehavior='';const moved=e.clientX-sx;let j=idx();if(Math.abs(v)>.4&&Math.abs(moved)>12)j=Math.round(sl/w())+(v<0?1:-1);go(j)});
-    car.addEventListener('click',e=>{if(Math.abs(e.clientX-sx)>8&&e.target.closest('[data-a=detail]'))e.stopPropagation()},true);
+    let dn=false,sx=0,sl=0,lx=0,lt=0,v=0,moved=false;
+    car.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;dn=true;moved=false;sx=lx=e.clientX;sl=car.scrollLeft;lt=performance.now();v=0;car.style.scrollSnapType='none';car.style.scrollBehavior='auto';car.classList.add('drag')});
+    window.addEventListener('pointermove',e=>{if(!dn||!car.isConnected)return;const t=performance.now();v=(e.clientX-lx)/Math.max(1,t-lt);lx=e.clientX;lt=t;if(Math.abs(e.clientX-sx)>8)moved=true;car.scrollLeft=sl-(e.clientX-sx)});
+    window.addEventListener('pointerup',e=>{if(!dn)return;dn=false;if(!car.isConnected)return;car.classList.remove('drag');car.style.scrollSnapType='';car.style.scrollBehavior='';const moved=e.clientX-sx;let j=idx();if(Math.abs(v)>.4&&Math.abs(moved)>12)j=Math.round(sl/w())+(v<0?1:-1);go(j);setTimeout(()=>{moved=false},50)});
+    car.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false}},true);
     document.querySelectorAll('#dots i').forEach((d,k)=>d.addEventListener('click',()=>go(k)));
   }
   document.querySelectorAll('#jumps button').forEach(b=>b.classList.toggle('on',b.dataset.j===S.screen&&!S.loading));
