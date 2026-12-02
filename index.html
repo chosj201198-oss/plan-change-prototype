@@ -297,9 +297,6 @@ h2{font-size:18px;margin:0;font-weight:700}
 .fchips{display:flex;gap:8px;flex:none;padding:10px 16px 0;margin:0}.fchips.lf{padding:0 0 12px}
 .fc{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 16px;border-radius:19px;border:1px solid #4a4a4e;font-size:15px;font-weight:600;color:#e8e8ea}.fc svg{width:16px;height:16px}
 .fc.on{background:#fff;color:#000;border-color:#fff}
-.seg{display:flex;flex:none;margin:12px 16px 0;padding:3px;background:#1f1f21;border-radius:12px}.seg button{flex:1;height:36px;border-radius:9px;font-size:15px;font-weight:600;color:var(--sub)}.seg button.on{background:#3a3a3d;color:#fff}
-.tiles2{display:flex;gap:8px;flex:none;padding:12px 16px 0}.tl2{flex:1;display:flex;align-items:center;gap:8px;height:48px;padding:0 12px;border-radius:14px;background:#1f1f21;border:1.5px solid transparent;font-size:15px;font-weight:600;text-align:left}
-.tl2 svg{width:20px;height:20px;flex:none}.tl2 span{flex:1}.tl2 i{width:22px;height:22px;border-radius:11px;border:1.5px solid #5a5a5e;display:grid;place-items:center;flex:none}.tl2.on{border-color:var(--pink)}.tl2.on i{background:var(--mag);border-color:var(--mag)}.tl2 i svg{width:13px;height:13px}
 .msc em{font-style:normal;font-size:12px;font-weight:600;color:var(--pink);border:1px solid var(--pink);border-radius:8px;padding:1px 7px;margin-left:6px;vertical-align:2px}
 /* demo panel */
 .panel{width:260px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;align-self:center;display:flex;flex-direction:column;gap:10px}
@@ -340,8 +337,6 @@ h2{font-size:18px;margin:0;font-weight:700}
     <div><h4>Presenter</h4><h2>Plan change flow</h2><p>Tap through the phone. Use these to jump to a state or trigger the edge cases.</p></div>
     <h4>Jump to</h4>
     <div class="g" id="jumps"></div>
-    <h4>Filter style</h4>
-    <div class="g" id="fstyle"><button class="pb" data-f="1">1 · Chips</button><button class="pb" data-f="2">2 · Segments</button><button class="pb w" data-f="3">3 · Tiles</button></div>
     <h4>Scenarios</h4>
     <div class="g">
       <button class="pb w" id="t-fail">Next confirm fails</button>
@@ -377,8 +372,7 @@ const HL0={L:['Unlimited premium data on the Best Mobile Network','250GB high-sp
 const highlights=p=>{const t=p.id[0],h=[...HL0[t]];if(p.id.endsWith('S')&&p.id.length===2)h.unshift('Qualifying Student affiliation required.');if(p.scam&&t!=='V')h.push('Scam Shield™');return h};
 const START={...PLANS.find(p=>p.id==='M'),next:'Dec 28'};
 let S;
-let FSTYLE=(location.hash.match(/f([123])/)||[0,1])[1]*1;
-function fresh(keep){S={screen:'home',loading:false,sel:'L',hot:false,alerts:false,cur:{...START},toast:null,overdue:keep?keep.overdue:false,failNext:keep?keep.failNext:false,offer:true,sheet:null,multi:['L','S'],viewSel:[],carIds:null,f:{sen:false,stu:false},seg:'all',listF:'all',help:{msgs:[],phase:'ai',typing:false,n:0},confirming:false}}
+function fresh(keep){S={screen:'home',loading:false,sel:'L',hot:false,alerts:false,cur:{...START},toast:null,overdue:keep?keep.overdue:false,failNext:keep?keep.failNext:false,offer:true,sheet:null,multi:['L','S'],viewSel:[],carIds:null,f:{sen:false,stu:false},listF:'all',help:{msgs:[],phase:'ai',typing:false,n:0},confirming:false}}
 fresh();
 const $=s=>document.querySelector(s);
 const money=n=>'$'+n.toFixed(2);
@@ -400,7 +394,7 @@ const POP=['L','M','S','V','M5','S5','L5','V5','LS','MS','SS','VS'];
 const grp=p=>p.id.endsWith('5')?'sen':(p.id.length===2&&p.id.endsWith('S')?'stu':'reg');
 const SEN=['L5','M5','S5','V5'],STU=['LS','MS','SS','VS'];
 const popular=()=>POP.filter(id=>id!==S.cur.id).slice(0,5);
-const baseIds=()=>{if(FSTYLE===2)return S.seg==='sen'?SEN:S.seg==='stu'?STU:popular();return [...new Set([...(S.f.sen?SEN:[]),...(S.f.stu?STU:[]),...popular()])].filter(id=>id!==S.cur.id)};
+const baseIds=()=>{return [...new Set([...(S.f.sen?SEN:[]),...(S.f.stu?STU:[]),...popular()])].filter(id=>id!==S.cur.id)};
 const carList=()=>(S.carIds||baseIds()).filter(id=>id!==S.cur.id).map(plan);
 const list3=carList;
 const others=()=>PLANS.filter(p=>p.id!==S.cur.id);
@@ -511,11 +505,7 @@ function home(){
   <div class="pad"></div></div>
   ${nav('home')}</div>`;
 }
-const filterUI=()=>{
-  if(FSTYLE===2)return `<div class="seg" role="tablist">${[['all','Popular'],['sen','55+'],['stu','Student']].map(([k,t])=>`<button role="tab" aria-selected="${S.seg===k}" class="${S.seg===k?'on':''}" data-a="flt" data-k="${k}">${t}</button>`).join('')}</div>`;
-  if(FSTYLE===3)return `<div class="tiles2">${[['sen','55+ plans',I.user],['stu','Student plans',I.star]].map(([k,t,ic])=>`<button class="tl2 ${S.f[k]?'on':''}" role="switch" aria-checked="${S.f[k]}" data-a="flt" data-k="${k}">${ic}<span>${t}</span><i>${S.f[k]?I.chk:''}</i></button>`).join('')}</div>`;
-  return `<div class="fchips">${[['sen','55+'],['stu','Student']].map(([k,t])=>`<button class="fc ${S.f[k]?'on':''}" role="switch" aria-checked="${S.f[k]}" data-a="flt" data-k="${k}">${S.f[k]?I.chk:''}${t}</button>`).join('')}</div>`;
-};
+const filterUI=()=>`<div class="fchips">${[['sen','55+'],['stu','Student']].map(([k,t])=>`<button class="fc ${S.f[k]?'on':''}" role="switch" aria-checked="${S.f[k]}" data-a="flt" data-k="${k}">${S.f[k]?I.chk:''}${t}</button>`).join('')}</div>`;
 function compare(){
   const c=S.cur;
   if(S.loading) return `<div class="screen cmp">${topbar('Compare plans')}${steps(1,'Compare')}
@@ -684,12 +674,12 @@ function render(){
     document.querySelectorAll('#dots i').forEach((d,k)=>d.addEventListener('click',()=>go(k)));
   }
   document.querySelectorAll('#jumps button').forEach(b=>b.classList.toggle('on',b.dataset.j===S.screen&&!S.loading));
-  document.querySelectorAll('#fstyle button').forEach(b=>b.classList.toggle('on',+b.dataset.f===FSTYLE));$('#t-fail').classList.toggle('on',S.failNext);$('#t-over').classList.toggle('on',S.overdue);
+  $('#t-fail').classList.toggle('on',S.failNext);$('#t-over').classList.toggle('on',S.overdue);
 }
 function toast(t){S.toast=t;render();later(()=>{S.toast=null;document.querySelector('#phone .toast')?.remove()},3000)}
 function goBack(t){timers.forEach(clearTimeout);S.screen=S.origin||'home';S.origin='home';S.sheet=null;S.sel=PLANS.find(p=>p.id!==S.cur.id).id;S.hot=false;S.alerts=false;S.loading=false;S.confirming=false;t?toast(t):render()}
 function goHome(t){timers.forEach(clearTimeout);S.origin='home';S.screen='home';S.sheet=null;S.sel=PLANS.find(p=>p.id!==S.cur.id).id;S.hot=false;S.alerts=false;S.loading=false;S.confirming=false;t?toast(t):render()}
-function openCompare(){S.carIds=null;S.f={sen:false,stu:false};S.seg='all';S.listF='all';S.help={msgs:[],phase:'ai',typing:false,n:0};S.screen='compare';S.loading=true;S.sheet=null;S.sel=list3()[0].id;render();later(()=>{if(S.screen==='compare'){S.loading=false;render()}},1300)}
+function openCompare(){S.carIds=null;S.f={sen:false,stu:false};S.listF='all';S.help={msgs:[],phase:'ai',typing:false,n:0};S.screen='compare';S.loading=true;S.sheet=null;S.sel=list3()[0].id;render();later(()=>{if(S.screen==='compare'){S.loading=false;render()}},1300)}
 function sheet(t,x){S.sheet={t,...x};renderSheet(true)}
 function confirmChange(){
   S.confirming=true;render();
@@ -720,7 +710,7 @@ const A={
  finish:()=>{S.cur=S.pending||S.cur;S.carIds=null;goHome('Plan updated')},
  all:e=>{const m=(e&&e.dataset&&e.dataset.mode)||'compare';if(m==='view')S.viewSel=carList().map(p=>p.id);else{const ok=S.multi.filter(i=>i!==S.cur.id);S.multi=ok.length>=2?ok:carList().slice(0,2).map(p=>p.id)}sheet('all',{mode:m})},
  tcur:()=>{S.showCur=!S.showCur;const k=$('.sheet .in').scrollTop;renderSheet();$('.sheet .in').scrollTop=k},
- flt:e=>{const k=e.dataset.k;if(FSTYLE===2)S.seg=k;else S.f[k]=!S.f[k];S.carIds=null;const L=carList();S.sel=L[0]?L[0].id:S.sel;render()},
+ flt:e=>{const k=e.dataset.k;S.f[k]=!S.f[k];S.carIds=null;const L=carList();S.sel=L[0]?L[0].id:S.sel;render()},
  lf:e=>{S.listF=e.dataset.k;const k=$('.sheet .in').scrollTop;renderSheet();$('.sheet .in').scrollTop=0},
  apply:()=>{const ids=PLANS.map(p=>p.id).filter(i=>S.viewSel.includes(i)&&i!==S.cur.id);if(!ids.length)return;S.carIds=ids;S.sel=ids[0];S.sheet=null;render()},
  human:()=>startHuman(),
@@ -762,8 +752,6 @@ $('#jumps').addEventListener('click',e=>{
   if(j==='done'){const p=plan('L'),{g,l}=diffLines(p,S.cur);S.lastDone={total:p.price,was:S.cur.price,g,l,promoKept:true};S.pending={...p,next:'Jan 28'}}
   S.screen=j;render();
 });
-$('#fstyle').addEventListener('click',e=>{const f=+e.target.dataset.f;if(!f)return;FSTYLE=f;history.replaceState(null,'','#f'+f);S.carIds=null;S.f={sen:false,stu:false};S.seg='all';if(S.screen==='compare'&&!S.loading){S.sel=carList()[0].id}render()});
-addEventListener('hashchange',()=>{const m=location.hash.match(/f([123])/);if(m){FSTYLE=+m[1];S.carIds=null;render()}});
 $('#t-fail').onclick=()=>{S.failNext=!S.failNext;render()};
 $('#t-over').onclick=()=>{S.overdue=!S.overdue;render()};
 $('#t-reset').onclick=()=>{timers.forEach(clearTimeout);fresh();render()};
