@@ -269,6 +269,10 @@ h2{font-size:18px;margin:0;font-weight:700}
 .ach svg{width:18px;height:18px;transition:transform .2s}.ac.o .ach svg{transform:rotate(180deg)}
 .ar{padding:2px 2px 16px}.al{font-weight:700;font-size:14.5px;margin-bottom:6px;text-decoration:underline;text-underline-offset:3px}
 .av{display:flex;gap:12px;font-size:14.5px;line-height:1.4;color:#e6e6e8}.av.bad{color:var(--sub)}
+.na{animation:none}
+.sheet.out{animation:sout .18s ease both!important}.scrim.out{animation:fout .18s ease both!important}
+@keyframes sout{to{transform:translateY(40px);opacity:0}}@keyframes fout{to{opacity:0}}
+.sin{animation:sin .22s ease both}@keyframes sin{from{opacity:0;transform:translateX(10px)}}
 /* demo panel */
 .panel{width:260px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;align-self:center;display:flex;flex-direction:column;gap:10px}
 .panel h4{margin:0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
@@ -569,15 +573,20 @@ const picksSheet=()=>small('h',`<h3 style="margin-bottom:12px">What are Picks?</
 function helpSheet(){const p=plan(S.sel);const err=S.screen==='error';return small('h',`<h3 style="margin-bottom:12px">Get help with this change</h3><p>You do not need to start over. Support already receives:</p><div style="font-weight:700;font-size:20px;margin:0 0 12px">${p.name}</div><div style="margin-bottom:14px">Step ${err?3:4} of 4 · ${err?'Review':'Done'}</div><p style="font-size:13.5px;color:var(--sub)">Your optional features are included with this context.</p>`,`<button class="btn pri" data-a="sclose">Back to change</button>`)}
 const SHEETS={plan:()=>planSheet(S.sheet.id),all:allSheet,side:sideSheet,discard:discardSheet,feat:featSheet,picks:picksSheet,help:helpSheet};
 
+function sheetHtml(fresh){let h=S.sheet?SHEETS[S.sheet.t]():'';if(!fresh)h=h.replace('class="scrim"','class="scrim na"').replace('class="sheet','class="sheet na');return h}
+function renderSheet(fresh){document.querySelectorAll('#phone .scrim,#phone .sheet').forEach(e=>e.remove());if(S.sheet)$('#phone').insertAdjacentHTML('beforeend',sheetHtml(fresh))}
+function closeSheet(){S.sheet=null;const els=[...document.querySelectorAll('#phone .scrim,#phone .sheet')];els.forEach(e=>{e.classList.add('out');e.addEventListener('animationend',()=>e.remove(),{once:true})});setTimeout(()=>els.forEach(e=>e.remove()),300)}
+let lastScreen=null;
 function render(){
-  const sc=({home,compare,custom,review,error:errorS,done,shop,services,benefits,account,plan:plan_})[S.screen]();
+  let sc=({home,compare,custom,review,error:errorS,done,shop,services,benefits,account,plan:plan_})[S.screen]();
+  if(S.screen!==lastScreen&&lastScreen!==null)sc=sc.replace('class="screen','class="screen sin');lastScreen=S.screen;
   const keep=$('.scroll')?.scrollTop;
-  $('#phone').innerHTML=`<div class="status">${I.status}</div>${sc}${S.sheet?SHEETS[S.sheet.t]():''}`;
+  $('#phone').innerHTML=`<div class="status">${I.status}</div>${sc}${sheetHtml(false)}`;
   const sc2=$('.scroll');if(sc2&&keep&&S.keepScroll)sc2.scrollTop=keep;S.keepScroll=false;
   const car=$('#car');if(car){
     const gap=16,w=()=>car.querySelector('.pc').offsetWidth+gap,n=list3().length;
     const idx=()=>Math.min(n-1,Math.max(0,Math.round(car.scrollLeft/w())));
-    const go=(j,smooth=true)=>car.scrollTo({left:Math.min(n-1,Math.max(0,j))*w(),behavior:smooth?'smooth':'auto'});
+    const go=(j,smooth=true)=>car.scrollTo({left:Math.min(n-1,Math.max(0,j))*w(),behavior:smooth?'smooth':'instant'});
     go(Math.max(0,list3().findIndex(x=>x.id===S.sel)),false);
     let raf=0;
     const sync=()=>{raf=0;const j=idx(),id=list3()[j].id;if(id!==S.sel){S.sel=id;car.querySelectorAll('.pc').forEach(e=>e.classList.toggle('sel',e.dataset.id===id));document.querySelectorAll('#dots i').forEach((d,k)=>d.classList.toggle('on',k===j))}};
@@ -599,7 +608,7 @@ function render(){
 function toast(t){S.toast=t;render();later(()=>{S.toast=null;if(S.screen==='home')render()},3000)}
 function goHome(t){timers.forEach(clearTimeout);S.screen='home';S.sheet=null;S.sel=PLANS.find(p=>p.id!==S.cur.id).id;S.hot=false;S.alerts=false;S.loading=false;S.confirming=false;t?toast(t):render()}
 function openCompare(){S.screen='compare';S.loading=true;S.sheet=null;S.sel=list3()[0].id;render();later(()=>{if(S.screen==='compare'){S.loading=false;render()}},1300)}
-function sheet(t,x){S.sheet={t,...x};S.keepScroll=true;render()}
+function sheet(t,x){S.sheet={t,...x};renderSheet(true)}
 function confirmChange(){
   S.confirming=true;render();
   later(()=>{S.confirming=false;
@@ -628,17 +637,17 @@ const A={
  help:()=>sheet('help'),
  finish:()=>{S.cur=S.pending||S.cur;goHome('Plan updated')},
  all:()=>sheet('all'),
- ms:e=>{const i=e.dataset.id;S.multi=S.multi.includes(i)?S.multi.filter(x=>x!==i):[...S.multi,i];S.keepScroll=true;const k=$('.sheet .in').scrollTop;render();$('.sheet .in').scrollTop=k},
- msall:()=>{S.multi=PLANS.map(p=>p.id);const k=$('.sheet .in').scrollTop;render();$('.sheet .in').scrollTop=k},
- msclear:()=>{S.multi=[];const k=$('.sheet .in').scrollTop;render();$('.sheet .in').scrollTop=k},
+ ms:e=>{const i=e.dataset.id;S.multi=S.multi.includes(i)?S.multi.filter(x=>x!==i):[...S.multi,i];const k=$('.sheet .in').scrollTop;renderSheet();$('.sheet .in').scrollTop=k},
+ msall:()=>{S.multi=PLANS.map(p=>p.id);const k=$('.sheet .in').scrollTop;renderSheet();$('.sheet .in').scrollTop=k},
+ msclear:()=>{S.multi=[];const k=$('.sheet .in').scrollTop;renderSheet();$('.sheet .in').scrollTop=k},
  side:()=>sheet('side'),
  feat:()=>sheet('feat'),
  picks:()=>sheet('picks'),
- sclose:()=>{S.sheet=null;S.keepScroll=true;render()},
+ sclose:()=>closeSheet(),
  noop:()=>{},
- sall:()=>{const k=$('.sheet .in').scrollTop;S.sheet.all=true;render();$('.sheet .in').scrollTop=k},
- sless:()=>{S.sheet.all=false;render();$('.sheet .in').scrollTop=0},
- sacc:e=>{const i=+e.dataset.i,o=S.sheet.open;S.sheet.open=o.includes(i)?o.filter(x=>x!==i):[...o,i];const k=$('.sheet .in').scrollTop;render();$('.sheet .in').scrollTop=k},
+ sall:()=>{const k=$('.sheet .in').scrollTop;S.sheet.all=true;renderSheet();$('.sheet .in').scrollTop=k},
+ sless:()=>{S.sheet.all=false;renderSheet();$('.sheet .in').scrollTop=0},
+ sacc:e=>{const i=+e.dataset.i,o=S.sheet.open;S.sheet.open=o.includes(i)?o.filter(x=>x!==i):[...o,i];const k=$('.sheet .in').scrollTop;renderSheet();$('.sheet .in').scrollTop=k},
  tab:e=>{S.screen=e.dataset.t;S.sheet=null;S.toast=null;S.open=null;render()},
  plan:()=>{S.screen='plan';S.open=null;render()},
  toacc:()=>{S.screen='account';render()},
