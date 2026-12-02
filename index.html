@@ -304,24 +304,42 @@ h2{font-size:18px;margin:0;font-weight:700}
 </div>
 
 <script>
+const SC='Scam Shield™';
+const mk=(id,name,short,price,orig,data,hot,picks,video,scam,ca,intl)=>({id,name,short,price,orig,data,hot,str:picks,video,scam,ca,intl,promo:picks>0});
+const CA={L:'Unlimited text, 30GB of high-speed data in Canada & Mexico',M:'Unlimited text, 15GB of high-speed data in Canada & Mexico'};
+const IN={L:'Unlimited text, 15GB of high-speed data in 215+ countries & destinations',M:'Unlimited text, 5GB of high-speed data in 215+ countries & destinations'};
 const PLANS=[
- {id:'A',name:'Plan A',price:165,data:Infinity,hot:40,str:2,promo:true},
- {id:'B',name:'Plan B',price:120,data:30,hot:5,str:0,promo:false},
- {id:'C',name:'Plan C',price:150,data:75,hot:25,str:1,promo:true},
- {id:'D',name:'Plan D',price:135,data:60,hot:15,str:1,promo:true},
- {id:'E',name:'Plan E',price:180,data:Infinity,hot:60,str:3,promo:true},
- {id:'F',name:'Plan F',price:100,data:20,hot:2,str:0,promo:false},
- {id:'G',name:'Plan G',price:155,data:Infinity,hot:20,str:1,promo:true},
- {id:'H',name:'Plan H',price:125,data:40,hot:10,str:0,promo:true}
+  mk('L','T-Mix Loaded','Loaded',95,105,Infinity,250,3,'4K',true,CA.L,IN.L),
+  mk('M','T-Mix More','More',75,85,Infinity,60,2,'4K',true,CA.M,IN.M),
+  mk('S','T-Mix Standard','Standard',55,65,50,null,1,'SD',true),
+  mk('V','T-Mix Saver','Saver',30,55,50,null,0,'SD',false),
+  mk('L5','T-Mix Loaded w/ 55+ Savings','Loaded 55+',85,95,Infinity,250,3,'4K',true,CA.L,IN.L),
+  mk('M5','T-Mix More w/ 55+ Savings','More 55+',65,75,Infinity,60,2,'4K',true,CA.M,IN.M),
+  mk('S5','T-Mix Standard w/ 55+ Savings','Standard 55+',50,60,50,null,1,'SD',true),
+  mk('V5','T-Mix Saver w/ 55+ Savings','Saver 55+',30,40,50,null,0,'SD',false),
+  mk('LS','T-Mix Loaded w/ Student Savings','Loaded Student',85,95,Infinity,250,3,'4K',false,CA.L,IN.L),
+  mk('MS','T-Mix More w/ Student Savings','More Student',65,75,Infinity,60,2,'4K',false,CA.M,IN.M),
+  mk('SS','T-Mix Standard w/ Student Savings','Standard Student',50,60,50,null,1,'SD',false),
+  mk('VS','T-Mix Saver w/ Student Savings','Saver Student',30,40,50,null,0,'SD',false)
 ];
-const START={id:'cur',name:'Current plan',price:140,data:50,hot:15,str:1,promo:true,next:'Dec 28'};
+const START={...PLANS.find(p=>p.id==='M'),next:'Dec 28'};
 let S;
-function fresh(keep){S={screen:'home',loading:false,sel:'A',hot:false,alerts:false,cur:{...START},toast:null,overdue:keep?keep.overdue:false,failNext:keep?keep.failNext:false,offer:true,sheet:null,multi:['A','B'],confirming:false}}
+function fresh(keep){S={screen:'home',loading:false,sel:'L',hot:false,alerts:false,cur:{...START},toast:null,overdue:keep?keep.overdue:false,failNext:keep?keep.failNext:false,offer:true,sheet:null,multi:['L','S'],confirming:false}}
 fresh();
 const $=s=>document.querySelector(s);
 const money=n=>'$'+n.toFixed(2);
 const gb=n=>n===Infinity?'Unlimited':n+' GB';
-const strs=n=>n===0?'None':n===1?'1 service':n+' services';
+const pk=n=>n===0?'No Picks':n+(n===1?' Pick':' Picks');
+const hs=n=>n?n+' GB':'—';
+const vd=p=>p.video==='4K'?'Up to 4K UHD':'SD quality';
+function diffLines(p,c){const g=[],l=[],hv=x=>x.hot||0;
+ if(p.data>c.data)g.push(p.data===Infinity?'Unlimited premium data':`${p.data} GB premium data (was ${gb(c.data)})`);else if(p.data<c.data)l.push(`Premium data drops to ${gb(p.data)} (was ${gb(c.data)})`);
+ if(hv(p)>hv(c))g.push(`${hv(p)} GB hotspot (was ${hv(c)?hv(c)+' GB':'none'})`);else if(hv(p)<hv(c))l.push(hv(p)?`Hotspot drops to ${hv(p)} GB (was ${hv(c)} GB)`:`Hotspot removed (was ${hv(c)} GB)`);
+ if(p.str>c.str)g.push(`${pk(p.str)} included (was ${c.str})`);else if(p.str<c.str)l.push(p.str?`${pk(p.str)} (was ${c.str})`:`No Picks (was ${c.str})`);
+ if(p.video==='4K'&&c.video!=='4K')g.push('Up to 4K UHD video streaming');else if(p.video!=='4K'&&c.video==='4K')l.push('Video streams in SD quality (was up to 4K UHD)');
+ if(S.hot)g.push('Watch or tablet line added');
+ if(c.promo&&!p.promo)l.push('$10.00 / month device discount');
+ return {g,l}}
 const diff=d=>d>0?money(d)+' more per month':d<0?money(-d)+' less per month':'Same price';
 const plan=id=>PLANS.find(p=>p.id===id);
 const list3=()=>PLANS.filter(p=>p.id!==S.cur.id).slice(0,3);
@@ -390,7 +408,7 @@ function benefits(){return `<div class="screen">${head('Benefits',`<span class="
  <div class="bc" style="background:linear-gradient(150deg,#c4452c,#8f2a1b)"><div class="gift" style="left:70px;top:30px;width:150px;height:260px;border-radius:22px;transform:rotate(14deg);background:linear-gradient(#8fd2c1 0 10px,#1b1b2c 10px);border:5px solid #8fd2c1"></div><div class="gift" style="right:20px;top:150px;width:110px;height:60px;background:#f2f2f2;transform:rotate(-6deg)"></div>
  <div class="ov"><div class="ic" style="background:#c0397f"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.500 6 6.500.5-5 4.300 1.600 6.400L12 16.800 6.400 20.200 8 13.800 3 9.500 9.500 9z"/></svg></div><div><b>Free press-on nail set</b><span>Sample benefit.</span><span>Plus tax. Tap for terms.</span></div></div></div>
  <div class="pad"></div></div>${nav('benefits')}</div>`}
-function account(){const c=S.cur;const nm=c.id==='cur'?'Magenta MAX':c.name;return `<div class="screen">${head('Account',I.gear+I.search)}<div class="scroll">
+function account(){const c=S.cur;const nm=c.name;return `<div class="screen">${head('Account',I.gear+I.search)}<div class="scroll">
  <div style="margin-top:26px;font-size:17px">You're on:</div><div style="font-size:30px;font-weight:700;margin:4px 0 2px;letter-spacing:-.01em">${nm}</div>
  <div class="tiles" style="margin-top:18px">${tile(I.clip,'Plan details','plan')}${tile(I.swap,'Change plan','change')}${tile(I.plus,'Add Products')}${tile(I.phone,'Add a line')}</div>
  <div class="h2s" style="margin-top:34px">Billing and payments</div>
@@ -398,8 +416,15 @@ function account(){const c=S.cur;const nm=c.id==='cur'?'Magenta MAX':c.name;retu
  <div class="bars2">${['Aug','Sep','Oct','Nov','Dec'].map((m,i)=>`<div><i style="${i===4&&c.price!==140?'height:'+Math.round(62*c.price/140)+'px':''}"></i>${m}<b>${money(i===4?c.price:140)}</b></div>`).join('')}</div>
  <button class="lnk">Payment options${I.chev}</button><button class="lnk">View bills${I.chev}</button></div>
  <div class="pad"></div></div>${nav('account')}</div>`}
-const INCL=()=>{const c=S.cur;return [[`${gb(c.data)} premium data on the Best Mobile Network`,'Premium data keeps full speeds until you reach your monthly allotment.'],[`${c.hot} GB high-speed mobile hotspot`,'Use your phone as a hotspot for laptops and tablets.'],[`${c.str} streaming service${c.str===1?'':'s'} included`,'Pick your service in the app. Sample content.'],['Unlimited talk and text','Nationwide coverage and AutoPay included.']].concat(c.promo?[['Device promotion active','Your $10.00 / month discount stays while you keep an eligible plan.']]:[])};
-function plan_(){const c=S.cur;const nm=c.id==='cur'?'Magenta® MAX':c.name;return `<div class="screen"><div class="hd3"><button class="ib" data-a="toacc" aria-label="Back">${I.back}</button>Plan details</div><div class="scroll">
+const INCL=()=>{const c=S.cur,a=[[`${gb(c.data)} premium data on the Best Mobile Network`,'Premium data keeps full speeds until you reach your monthly allotment.']];
+ if(c.hot)a.push([`${c.hot}GB high-speed mobile hotspot`,'Use your phone as a hotspot for laptops and tablets.']);
+ a.push([c.str?`${pk(c.str)} included`:'No Picks with this plan','Use Picks to customize your benefits and change them every 3 months.']);
+ a.push([c.video==='4K'?'Up to 4K UHD video streaming':'Video streams in SD quality','Higher quality video needs T-Mix More or Loaded.']);
+ if(c.ca)a.push([c.ca,'Use your plan while you travel nearby.']);if(c.intl)a.push([c.intl,'Stay connected in more places.']);
+ if(c.scam)a.push(['Scam Shield™','Help block scam calls and texts.']);
+ a.push(['Unlimited talk and text','Nationwide coverage and AutoPay included.']);
+ if(c.promo)a.push(['Device promotion active','Your $10.00 / month discount stays while you keep an eligible plan.']);return a};
+function plan_(){const c=S.cur;const nm=c.name;return `<div class="screen"><div class="hd3"><button class="ib" data-a="toacc" aria-label="Back">${I.back}</button>Plan details</div><div class="scroll">
  <div style="margin-top:22px;font-size:17px">You're on:</div><div style="font-size:30px;font-weight:700;margin:4px 0 2px;letter-spacing:-.01em">${nm}</div>
  <div class="tiles" style="margin-top:18px">${tile(I.swap,'Change plan','change')}</div>
  <div class="h2s" style="margin-top:30px">1 line on this plan</div>
@@ -433,10 +458,10 @@ function compare(){
   <div class="foot"><div class="sub" style="text-align:center;font-weight:600;font-size:17px">Finding plans…</div><button class="btn" data-a="keep">Keep current plan</button></div></div>`;
   const L=list3(), p=plan(S.sel);
   return `<div class="screen cmp">${topbar('Compare plans')}${steps(1,'Compare')}
-  <div class="cur2"><b>Your bill now: ${money(c.price)} / month</b><b class="s2">${c.data===Infinity?'Unlimited':c.data+' GB'} premium data · ${c.hot} GB hotspot</b><span>${c.str} streaming service${c.str===1?'':'s'} · Device promotion ${c.promo?'active':'none'}</span></div>
+  <div class="cur2"><b>Your bill now: ${money(c.price)} / month</b><b class="s2">${c.data===Infinity?'Unlimited':c.data+' GB'} premium data${c.hot?' · '+c.hot+' GB hotspot':''}</b><span>${pk(c.str)} · Device promotion ${c.promo?'active':'none'}</span></div>
   <div class="car" id="car">${L.map(x=>`<div class="pc ${x.id===S.sel?'sel':''}" data-id="${x.id}"><h3>${x.name}</h3><div class="price">${money(x.price)}<small>/ month</small></div><div class="sub dd">${diff(x.price-c.price)}</div>
-   <div class="kv"><div><b>${gb(x.data)}</b><span>Premium data</span></div><div><b>${x.hot} GB</b><span>Hotspot</span></div></div>
-   <div class="sub st ${x.promo?'':'warn'}">${x.str===0?'No streams':x.str+' stream'+(x.str>1?'s':'')} · <span class="inl">${x.promo?I.chk+' Discount kept':I.warn+' Discount lost'}</span></div>
+   <div class="kv"><div><b>${gb(x.data)}</b><span>Premium data</span></div><div><b>${hs(x.hot)}</b><span>Hotspot</span></div></div>
+   <div class="sub st ${x.promo?'':'warn'}">${pk(x.str)} · <span class="inl">${x.promo?I.chk+' Discount kept':I.warn+' Discount lost'}</span></div>
    <button class="dt2" data-a="detail" data-id="${x.id}">Details</button></div>`).join('')}</div>
   <div class="dots" id="dots">${L.map(x=>`<i class="${x.id===S.sel?'on':''}"></i>`).join('')}</div>
   <div class="cta"><button class="link" data-a="all" style="font-size:17px;padding:4px">Compare all plans</button><div class="sub" style="font-size:13px;margin-top:0">${PLANS.length} plans available</div></div>
@@ -448,26 +473,21 @@ function custom(){
   return `<div class="screen">${topbar('Customize')}${steps(2,'Customize')}
   <div class="scroll"><div class="sub" style="margin-top:24px;font-size:15px">Selected plan</div><h2 style="font-size:21px;margin:4px 0 18px">${p.name}</h2>
   <h2 style="font-size:21px">Make it yours</h2><p class="sub" style="margin:6px 0 12px;font-size:15px">Optional features. Choose only what you need.</p>
-  <button class="tog" data-a="tg" data-k="hot"><span><b>10 GB extra hotspot</b><span class="sub">$5.00 more per month</span></span><span class="cb ${S.hot?'on':''}">${I.chkw}</span></button>
+  <button class="tog" data-a="tg" data-k="hot"><span><b>Add a watch or tablet line</b><span class="sub">$5.00 more per month</span></span><span class="cb ${S.hot?'on':''}">${I.chkw}</span></button>
   <button class="tog" data-a="tg" data-k="alerts"><span><b>Data usage alerts</b><span class="sub">$0.00 per month · No extra cost</span></span><span class="cb ${S.alerts?'on':''}">${I.chkw}</span></button>
   ${promoCard}</div>
   <div class="foot" style="padding-top:20px"><div class="sub" style="font-size:15px">New total</div><div class="price" style="margin:6px 0 6px">${money(t)}<small>/ month</small></div><div style="font-size:15px;margin-bottom:6px">${diff(t-c.price).replace('Same price','Same as now')==='Same as now'?'Same as now':diff(t-c.price).replace('per month','than now').replace('more ','more ').replace(' than now',' than now')}</div>
   <button class="btn pri" data-a="review">Review change</button><div class="note">Plus taxes and fees · Sample prices</div></div></div>`;
 }
 function review(){
-  const p=plan(S.sel),c=S.cur,t=total(),g=[],l=[];
-  if(p.data>c.data)g.push(p.data===Infinity?'Unlimited premium data':`${p.data} GB premium data (was ${gb(c.data)})`);else if(p.data<c.data)l.push(`Premium data drops to ${p.data} GB (was ${gb(c.data)})`);
-  const hot=p.hot+(S.hot?10:0);
-  if(hot>c.hot)g.push(`${hot} GB hotspot (was ${c.hot} GB)`);else if(hot<c.hot)l.push(`Hotspot drops to ${hot} GB (was ${c.hot} GB)`);
-  if(p.str>c.str)g.push(`${p.str} streaming service${p.str>1?'s':''} (was ${c.str})`);else if(p.str<c.str)l.push(p.str===0?'Streaming service removed':`Streaming drops to ${p.str} (was ${c.str})`);
-  if(c.promo&&!p.promo)l.push('$10.00 / month device discount');
+  const p=plan(S.sel),c=S.cur,t=total(),{g,l}=diffLines(p,c);
   return `<div class="screen">${topbar('Review')}${steps(3,'Review')}
   <div class="scroll"><div class="card" style="margin-top:24px;padding:20px 16px"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="sub" style="font-size:17px">Now</span><b style="font-size:17px">${money(c.price)}</b></div>
-   <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:12px"><b style="font-size:17px">New</b><span class="sub">${p.name}${S.hot?' + hotspot':''}</span></div>
+   <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:12px"><b style="font-size:17px">New</b><span class="sub">${p.name}${S.hot?' + watch line':''}</span></div>
    <div class="price" style="margin:6px 0 10px;font-size:36px">${money(t)}<small style="font-size:14px">/ month</small></div><div style="font-size:15px"><span class="sub">Difference</span> ${diff(t-c.price)}</div></div>
   <div class="sec">What you gain</div>${g.length?`<ul class="list">${g.map(x=>`<li>${x}</li>`).join('')}</ul>`:'<p class="sub" style="margin:0">No new features.</p>'}
   <div class="sec" style="margin-top:18px">What you lose</div>${l.length?`<ul class="list warn">${l.map(x=>`<li>${x}</li>`).join('')}</ul>`:'<p style="margin:0;font-size:15.5px">No features or discounts lost.</p>'}
-  <div class="sec" style="margin-top:18px;margin-bottom:2px">Starts: Jan 1</div><div class="sub" style="font-size:15px">Plus taxes and fees</div></div>
+  <div class="sec" style="margin-top:18px;margin-bottom:2px">Starts: Jan 1</div><div class="sub" style="font-size:15px">Plus taxes and fees, and up to $35 device connection charge per line</div></div>
   <div class="foot"><button class="btn pri" data-a="confirm" ${S.confirming?'disabled':''}>${S.confirming?'Confirming…':'Confirm change'}</button><button class="btn" data-a="back">Back</button><button class="link" data-a="keep">Keep current plan</button></div></div>`;
 }
 function errorS(){
@@ -491,9 +511,9 @@ function done(){
 function planSheet(id){
   const p=plan(id),c=S.cur;
   const promo=c.promo?(p.promo?`<span class="ok inl">${I.chk} Kept</span>`:`<span class="warn inl">${I.warn} Lost</span>`):'—';
-  const rows=[['Monthly total',`<b>${money(c.price)}</b>`,`<b>${money(p.price)}</b>`],['Difference','—',diff(p.price-c.price).replace(' per month','<br>per month')],['Premium data',gb(c.data),gb(p.data)],['Hotspot',c.hot+' GB',p.hot+' GB'],['Streaming',strs(c.str),strs(p.str)],['Device promo',c.promo?'Active':'None',promo]];
+  const rows=[['Monthly total',`<b>${money(c.price)}</b>`,`<b>${money(p.price)}</b>`],['Difference','—',diff(p.price-c.price).replace(' per month','<br>per month')],['Premium data',gb(c.data),gb(p.data)],['Hotspot',hs(c.hot),hs(p.hot)],['Picks',pk(c.str),pk(p.str)],['Video',vd(c),vd(p)],['Without AutoPay',money(c.orig),money(p.orig)],['Device promo',c.promo?'Active':'None',promo]];
   return `<div class="scrim" data-a="sclose"></div><div class="sheet" role="dialog" aria-label="${p.name} vs current"><div class="hd"><h3>${p.name} vs current</h3><button class="ib" data-a="sclose" aria-label="Close">${I.xb}</button></div>
-  <p style="margin:10px 0 6px">Sample prices · Plus taxes and fees</p><div class="in"><table class="tbl"><tr><th>Feature</th><th>Current</th><th>${p.name}</th></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td class="c1">${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table></div>
+  <p style="margin:10px 0 6px">1 line · AutoPay price · Plus taxes and fees</p><div class="in"><table class="tbl"><tr><th>Feature</th><th>Current</th><th>${p.name}</th></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td class="c1">${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table></div>
   <button class="btn pri" data-a="choosefrom" data-id="${id}">Choose ${p.name}</button><button class="link" data-a="picks" style="margin-top:6px">What are Picks?</button></div>`;
 }
 function allSheet(){
@@ -511,11 +531,11 @@ function sideSheet(){
   const promo=p=>c.promo?(p.promo?`<span class="ok inl">${I.chk} Kept</span>`:`<span class="warn inl">${I.warn} Lost</span>`):'—';
   return `<div class="scrim" data-a="sclose"></div><div class="sheet dark" style="height:86%" role="dialog" aria-label="Compare plans"><div class="grab"></div><div class="hd"><h3 style="font-size:28px">Compare plans</h3><button class="ib" data-a="sclose" aria-label="Close">${I.xb}</button></div>
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span><b style="font-size:20px">${ps.length}</b> <span class="sub">plans selected</span></span><button data-a="all" style="color:var(--pink);font-weight:700;font-size:17px">Edit selection</button></div>
-  <div class="in" style="flex:1"><div class="tw"><table class="tbl big" style="min-width:${120+ (ps.length+1)*92}px"><tr><th>Plan</th><th>Current</th>${ps.map(p=>`<th class="sl">${p.name}</th>`).join('')}</tr>
+  <div class="in" style="flex:1"><div class="tw"><table class="tbl big" style="min-width:${120+ (ps.length+1)*92}px"><tr><th>Plan</th><th>Current</th>${ps.map(p=>`<th class="sl">${p.short}</th>`).join('')}</tr>
   <tr><td>Monthly total</td><td><b>${money(c.price)}</b></td>${cell(p=>`<b>${money(p.price)}</b>`)}</tr>
   <tr><td>Difference</td><td>—</td>${cell(p=>diff(p.price-c.price).replace(' per month','<br>per month'))}</tr>
-  <tr><td>Premium data</td><td>${gb(c.data)}</td>${cell(p=>gb(p.data))}</tr><tr><td>Hotspot</td><td>${c.hot} GB</td>${cell(p=>p.hot+' GB')}</tr>
-  <tr><td>Streaming</td><td>${strs(c.str)}</td>${cell(p=>strs(p.str))}</tr><tr><td>Device promo</td><td>${c.promo?'Active':'None'}</td>${cell(promo)}</tr></table></div>
+  <tr><td>Premium data</td><td>${gb(c.data)}</td>${cell(p=>gb(p.data))}</tr><tr><td>Hotspot</td><td>${hs(c.hot)}</td>${cell(p=>hs(p.hot))}</tr>
+  <tr><td>Picks</td><td>${pk(c.str)}</td>${cell(p=>pk(p.str))}</tr><tr><td>Video</td><td>${vd(c)}</td>${cell(vd)}</tr><tr><td>Device promo</td><td>${c.promo?'Active':'None'}</td>${cell(promo)}</tr></table></div>
   <p style="font-size:14px;margin:6px 0">Showing ${ps.length} of <b style="color:#fff">${ps.length}</b> selected plans</p><p style="font-size:14px">Your current plan is always included. <button data-a="feat" style="color:var(--pink);font-weight:600">What every plan includes</button></p></div>
   <button class="btn pri" data-a="sclose" style="margin-top:10px">Done comparing</button></div>`;
 }
@@ -524,8 +544,8 @@ function discardSheet(){
   const c=S.screen==='compare';
   return small('d',`<h3 style="margin-bottom:12px">Discard changes?</h3><p>${c?'Your current plan has not changed. Your plan selection will be cleared.':'Your plan has not changed. If you leave now, your selections will be cleared.'}</p>`,`<button class="btn pri" data-a="sclose">${c?'Continue comparing':'Continue editing'}</button><button class="link" data-a="discard" style="color:#fff;margin-top:6px">Discard changes</button>`);
 }
-const featSheet=()=>small('h',`<h3 style="margin-bottom:12px">All plan features</h3><p style="color:#fff">All sample plans include unlimited talk and text, nationwide coverage and AutoPay.</p><p>Data, hotspot, streaming and device discounts differ as shown in the comparison.</p>`,`<button class="btn pri" data-a="sclose">Back to comparison</button>`);
-const picksSheet=()=>small('h',`<h3 style="margin-bottom:12px">What are Picks?</h3><p style="color:#fff">[Plain-language definition, to be confirmed]</p>`,`<button class="btn pri" data-a="sclose">Got it</button>`);
+const featSheet=()=>small('h',`<h3 style="margin-bottom:12px">All plan features</h3><p style="color:#fff">Every T-Mix plan includes unlimited talk and text, America's Best Network and built-in perks like Tuesdays. Prices shown are per line for 1 line with AutoPay.</p><p>Premium data, hotspot, Picks and video quality differ as shown in the comparison.</p>`,`<button class="btn pri" data-a="sclose">Back to comparison</button>`);
+const picksSheet=()=>small('h',`<h3 style="margin-bottom:12px">What are Picks?</h3><p style="color:#fff">Picks let you build your own mix of benefits. Use them to customize your plan, then change them every 3 months. The number of Picks depends on your T-Mix plan and how many lines you have.</p>`,`<button class="btn pri" data-a="sclose">Got it</button>`);
 function helpSheet(){const p=plan(S.sel);const err=S.screen==='error';return small('h',`<h3 style="margin-bottom:12px">Get help with this change</h3><p>You do not need to start over. Support already receives:</p><div style="font-weight:700;font-size:20px;margin:0 0 12px">${p.name}</div><div style="margin-bottom:14px">Step ${err?3:4} of 4 · ${err?'Review':'Done'}</div><p style="font-size:13.5px;color:var(--sub)">Your optional features are included with this context.</p>`,`<button class="btn pri" data-a="sclose">Back to change</button>`)}
 const SHEETS={plan:()=>planSheet(S.sheet.id),all:allSheet,side:sideSheet,discard:discardSheet,feat:featSheet,picks:picksSheet,help:helpSheet};
 
@@ -564,14 +584,9 @@ function confirmChange(){
   S.confirming=true;render();
   later(()=>{S.confirming=false;
     if(S.failNext){S.failNext=false;S.screen='error';render();return}
-    const p=plan(S.sel),c=S.cur,t=total(),g=[],l=[],hot=p.hot+(S.hot?10:0);
-    if(p.data>c.data)g.push(p.data===Infinity?'Unlimited premium data':`${p.data} GB premium data (was ${gb(c.data)})`);
-    if(hot>c.hot)g.push(`${hot} GB hotspot (was ${c.hot} GB)`);
-    if(p.str>c.str)g.push(`${p.str} streaming service${p.str>1?'s':''} (was ${c.str})`);else if(p.str<c.str)l.push(p.str===0?'Streaming service removed':`Streaming drops to ${p.str} (was ${c.str})`);
-    if(p.data<c.data)l.push(`Premium data drops to ${p.data} GB`);
-    if(c.promo&&!p.promo)l.push('$10.00 / month device discount lost');
+    const p=plan(S.sel),c=S.cur,t=total(),{g,l}=diffLines(p,c);
     S.lastDone={total:t,was:c.price,g,l,promoKept:c.promo&&p.promo};
-    S.pending={id:p.id,name:p.name,price:t,data:p.data,hot,str:p.str,promo:c.promo&&p.promo,next:'Jan 28'};
+    S.pending={...p,price:t,promo:c.promo&&p.promo,next:'Jan 28'};
     S.screen='done';render()},700);
 }
 const A={
@@ -621,8 +636,8 @@ $('#jumps').addEventListener('click',e=>{
   if(j==='home'){goHome();return}
   if(j==='compare'){openCompare();return}
   if(['shop','services','benefits','account','plan'].includes(j)){S.screen=j;S.open=null;render();return}
-  S.sel='A';S.hot=false;
-  if(j==='done'){const p=plan('A');S.lastDone={total:165,was:S.cur.price,g:['Unlimited premium data','40 GB hotspot (was 15 GB)','2 streaming services (was 1)'],l:[],promoKept:true};S.pending={id:'A',name:'Plan A',price:165,data:Infinity,hot:40,str:2,promo:true,next:'Jan 28'}}
+  S.sel='L';S.hot=false;
+  if(j==='done'){const p=plan('L'),{g,l}=diffLines(p,S.cur);S.lastDone={total:p.price,was:S.cur.price,g,l,promoKept:true};S.pending={...p,next:'Jan 28'}}
   S.screen=j;render();
 });
 $('#t-fail').onclick=()=>{S.failNext=!S.failNext;render()};
