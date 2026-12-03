@@ -30,8 +30,8 @@ body{background:radial-gradient(120% 90% at 50% 0%,var(--bg1),var(--bg2));color:
 .btn.power{right:-3px;top:210px;height:92px;background:linear-gradient(270deg,#6f6f75,#b9b9be)}
 
 /* ---------- home screen ---------- */
-.hs{position:absolute;inset:0;background:linear-gradient(180deg,#cfc9f2 0%,#9ccdfa 22%,#5fd2fd 46%,#3fdcff 72%,#1ff0ff 100%);transition:transform .45s cubic-bezier(.32,.72,0,1),filter .45s;transform-origin:50% 50%}
-.hs.away{transform:scale(.94);filter:brightness(.8)}
+.hs{position:absolute;inset:0;background:linear-gradient(180deg,#cfc9f2 0%,#9ccdfa 22%,#5fd2fd 46%,#3fdcff 72%,#1ff0ff 100%);transition:transform .34s cubic-bezier(.22,1,.36,1),filter .34s cubic-bezier(.22,1,.36,1);transform-origin:50% 50%}
+.hs.away{transform:scale(.94);filter:blur(10px) brightness(.62)}
 .app-ic{position:absolute;width:60px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;border:0;background:none;padding:0;color:#fff;font:500 11.5px/1 Inter,system-ui,sans-serif;text-shadow:0 1px 3px rgba(0,0,0,.25)}
 .app-ic .ico{width:60px;height:60px;border-radius:14px;overflow:hidden;display:block;box-shadow:0 2px 6px rgba(0,0,0,.18);transition:transform .12s}
 .app-ic .ico img,.app-ic .ico svg{display:block;width:100%;height:100%}
@@ -46,9 +46,8 @@ body{background:radial-gradient(120% 90% at 50% 0%,var(--bg1),var(--bg2));color:
 .appwin{position:absolute;inset:0;background:#000;visibility:hidden;z-index:2;will-change:transform,clip-path}
 .appwin iframe{display:block;width:100%;height:100%;border:0;background:#000}
 .splash{position:absolute;inset:0;background:var(--magenta);display:flex;align-items:center;justify-content:center;z-index:2;transition:opacity .35s ease}
-.splash img{width:230px;height:230px;display:block;animation:pop .7s cubic-bezier(.2,.8,.2,1) both}
+.splash img{width:390px;height:390px;display:block;transform:scale(.59);flex:none}
 .splash.off{opacity:0;pointer-events:none}
-@keyframes pop{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}
 
 /* ---------- overlays ---------- */
 .sb{position:absolute;left:0;right:0;top:0;height:54px;z-index:5;pointer-events:none;display:flex;justify-content:space-between;align-items:center;padding:6px 34px 0 42px;color:#fff;font:600 16px/1 Inter,system-ui,sans-serif;letter-spacing:-.01em}
@@ -59,7 +58,7 @@ body{background:radial-gradient(120% 90% at 50% 0%,var(--bg1),var(--bg2));color:
 .screen.open .homehit{display:block}
 .cap{font-size:12.5px;color:var(--muted);text-align:center;max-width:420px;line-height:1.45;padding:0 16px}
 .cap a{color:inherit}
-@media (prefers-reduced-motion:reduce){.splash img{animation:none}.hs{transition:none}}
+@media (prefers-reduced-motion:reduce){.hs{transition:none}}
 </style>
 </head>
 <body>
@@ -137,24 +136,32 @@ body{background:radial-gradient(120% 90% at 50% 0%,var(--bg1),var(--bg2));color:
     return [{transform:'translate('+dx+'px,'+dy+'px) scale('+s+')',clipPath:'inset('+ct+'px 0px '+ct+'px 0px round '+r+'px)'},
             {transform:'translate(0px,0px) scale(1)',clipPath:'inset(0px 0px 0px 0px round 0px)'}];
   }
+  var CURVE='cubic-bezier(0.22, 1, 0.36, 1)',OPEN=340,CLOSE=320,simg=splash.querySelector('img');
+  function finishHome(a){win.style.visibility='hidden';win.style.transform='';win.style.clipPath='';splash.style.display='none';splash.getAnimations().forEach(function(x){x.cancel()});simg.getAnimations().forEach(function(x){x.cancel()});simg.style.transform='';busy=false;try{a.cancel()}catch(e){}}
+  /* the app card turns back into the icon artwork while it shrinks */
+  function morphIn(dur){splash.classList.remove('off');splash.style.display='flex';simg.style.transform='scale(1)';
+    splash.animate([{opacity:0},{opacity:0,offset:.35},{opacity:1}],{duration:dur,easing:'ease-out',fill:'both'})}
   function openApp(){
     if(busy||isOpen)return;busy=true;
     win.style.visibility='visible';
-    if(cold){splash.classList.remove('off');splash.style.display='flex'}else{splash.style.display='none'}
+    splash.classList.remove('off');splash.style.display='flex';splash.style.opacity='1';
     hs.classList.add('away');
-    var a=win.animate(frames(),{duration:reduce?1:480,easing:EASE,fill:'both'});
+    var d=reduce?1:OPEN,a=win.animate(frames(),{duration:d,easing:CURVE,fill:'both'});
+    if(cold){simg.animate([{transform:'scale(1)'},{transform:'scale(.59)'}],{duration:d,easing:CURVE,fill:'both'})}   /* icon artwork settles into the splash logo */
+    else{simg.style.transform='scale(1)';splash.animate([{opacity:1},{opacity:0}],{duration:reduce?1:150,easing:'ease-out',fill:'both'})}   /* icon dissolves into the app */
     a.onfinish=function(){
       isOpen=true;busy=false;scr.classList.add('open');win.style.transform='none';win.style.clipPath='none';a.cancel();
-      if(cold){cold=false;setTimeout(function(){splash.classList.add('off');setTimeout(function(){splash.style.display='none'},380)},1300)}
+      if(cold){cold=false;simg.getAnimations().forEach(function(x){x.commitStyles&&x.commitStyles();x.cancel()});simg.style.transform='scale(.59)';
+        setTimeout(function(){splash.classList.add('off');setTimeout(function(){splash.style.display='none'},380)},1300)}
+      else{splash.getAnimations().forEach(function(x){x.cancel()});splash.style.display='none'}
     };
   }
-  var CURVE='cubic-bezier(0.22, 1, 0.36, 1)';
-  function finishHome(a){win.style.visibility='hidden';win.style.transform='';win.style.clipPath='';busy=false;try{a.cancel()}catch(e){}}
   /* tap on the home bar / Esc: shrink into the icon */
   function closeApp(){
     if(busy||!isOpen)return;busy=true;isOpen=false;scr.classList.remove('open');
     hs.classList.remove('away');
-    var a=win.animate(frames().reverse(),{duration:reduce?1:460,easing:CURVE,fill:'both'});
+    var d=reduce?1:CLOSE;morphIn(d);
+    var a=win.animate(frames().reverse(),{duration:d,easing:CURVE,fill:'both'});
     a.onfinish=function(){finishHome(a)};
   }
   icon.addEventListener('click',openApp);
@@ -166,7 +173,7 @@ body{background:radial-gradient(120% 90% at 50% 0%,var(--bg1),var(--bg2));color:
     win.style.transform='translateY('+ty+'px) scale('+sc+')';
     win.style.clipPath='inset(0px round '+(r/sc)+'px)';
     hs.style.transform='scale('+(0.94+0.06*p)+')';          /* home screen scales up ... */
-    hs.style.filter='brightness('+(0.8+0.2*p)+')';          /* ... and brightens as it is revealed */
+    hs.style.filter='blur('+(10*(1-p))+'px) brightness('+(0.62+0.38*p)+')';   /* ... and un-blurs / brightens as it is revealed */
     return {tr:win.style.transform,cp:win.style.clipPath};
   }
   hit.addEventListener('pointerdown',function(e){
@@ -189,13 +196,13 @@ body{background:radial-gradient(120% 90% at 50% 0%,var(--bg1),var(--bg2));color:
     var cur=pose(d.dy),go=d.dy>H*0.25||vUp>0.55;
     busy=true;
     if(go){
-      isOpen=false;scr.classList.remove('open');hs.classList.remove('away');
+      isOpen=false;scr.classList.remove('open');hs.classList.remove('away');morphIn(reduce?1:CLOSE+60);
       hs.style.transform='';hs.style.filter='';                      /* transition back to the resting home screen */
-      var a=win.animate([{transform:cur.tr,clipPath:cur.cp},frames()[0]],{duration:reduce?1:480,easing:CURVE,fill:'both'});
+      var a=win.animate([{transform:cur.tr,clipPath:cur.cp},frames()[0]],{duration:reduce?1:CLOSE+60,easing:CURVE,fill:'both'});
       a.onfinish=function(){finishHome(a)};
     }else{
       hs.style.transform='';hs.style.filter='';                      /* back to the dimmed .away state */
-      var b=win.animate([{transform:cur.tr,clipPath:cur.cp},{transform:'translate(0px,0px) scale(1)',clipPath:'inset(0px round 0px)'}],{duration:reduce?1:380,easing:CURVE,fill:'both'});
+      var b=win.animate([{transform:cur.tr,clipPath:cur.cp},{transform:'translate(0px,0px) scale(1)',clipPath:'inset(0px round 0px)'}],{duration:reduce?1:340,easing:CURVE,fill:'both'});
       b.onfinish=function(){win.style.transform='none';win.style.clipPath='none';busy=false;try{b.cancel()}catch(e){}};
     }
   }
