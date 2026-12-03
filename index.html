@@ -608,7 +608,10 @@ function discardSheet(){
 const featSheet=()=>small('h',`<h3 style="margin-bottom:12px">All plan features</h3><p style="color:#fff">Every T-Mix plan includes unlimited talk and text, America's Best Network and built-in perks like Tuesdays. Prices shown are per line for 1 line with AutoPay.</p><p>Premium data, hotspot, Picks and video quality differ as shown in the comparison.</p>`,`<button class="btn pri" data-a="sclose">Back to comparison</button>`);
 const picksSheet=()=>small('h',`<h3 style="margin-bottom:12px">What are Picks?</h3><p style="color:#fff">Picks let you build your own mix of benefits. Use them to customize your plan, then change them every 3 months. The number of Picks depends on your T-Mix plan and how many lines you have.</p>`,`<button class="btn pri" data-a="sclose">Got it</button>`);
 const HQ=['The price isn\'t what I expected','I can\'t continue','I lost a discount or promo','Something else'];
-function helpCtx(){const p=plan(S.sel),st={compare:1,custom:2,review:3,error:3,done:4}[S.screen]||1,nm={1:'Compare',2:'Customize',3:'Review',4:'Done'}[st];return {plan:p.name,price:money(total()),step:`Step ${st} of 4 · ${nm}`}}
+const FLOW=['compare','custom','review','error','done'],WHERE={home:'Home',shop:'Shop',services:'Services',benefits:'Benefits',account:'Account',plan:'Plan details'};
+const isFlow=()=>FLOW.includes(S.screen);
+const HQ2=['Question about my plan','I want to change my plan','Billing or payment','Something else'];
+function helpCtx(){if(!isFlow())return {flow:false,plan:S.cur.name,price:money(S.cur.price),step:WHERE[S.screen]||'Home'};const p=plan(S.sel),st={compare:1,custom:2,review:3,error:3,done:4}[S.screen]||1,nm={1:'Compare',2:'Customize',3:'Review',4:'Done'}[st];return {flow:true,plan:p.name,price:money(total()),step:`Step ${st} of 4 · ${nm}`}}
 function chatHtml(){const H=S.help,last=H.msgs.length-1;
   return H.msgs.map((m,i)=>{
     if(m.r==='me')return `<div class="m me"><div class="bub">${esc(m.t)}</div></div>`;
@@ -620,14 +623,15 @@ function chatHtml(){const H=S.help,last=H.msgs.length-1;
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function helpSheet(){const H=S.help,cx=helpCtx();
   if(H.msgs.length&&!H.msgs.some(m=>m.r==='me'))H.msgs.length=0;
-  if(!H.msgs.length)H.msgs.push({r:'ai',t:`Hi, I'm the T-Life AI assistant. What's going wrong?`,chips:HQ});
-  return `<div class="scrim" data-a="sclose"></div><div class="sheet dark help" style="height:90%" role="dialog" aria-label="Get help with this change"><div class="grab"></div><div class="hd" style="align-items:flex-start"><div><h3 style="font-size:21px;line-height:1.2">Get help with this change</h3><div class="sub" style="font-size:14px;margin-top:3px">${cx.plan} · ${cx.step.replace(/ · .*/,'')}</div></div><button class="ib" data-a="sclose" aria-label="Close">${I.xb}</button></div>
+  if(!H.msgs.length)H.msgs.push({r:'ai',t:cx.flow?`Hi, I'm the T-Life AI assistant. What's going wrong?`:`Hi, I'm the T-Life AI assistant. How can I help?`,chips:cx.flow?HQ:HQ2});
+  return `<div class="scrim" data-a="sclose"></div><div class="sheet dark help" style="height:90%" role="dialog" aria-label="${cx.flow?'Get help with this change':'Ask T-Life'}"><div class="grab"></div><div class="hd" style="align-items:flex-start"><div><h3 style="font-size:21px;line-height:1.2">${cx.flow?'Get help with this change':'Ask T-Life'}</h3><div class="sub" style="font-size:14px;margin-top:3px">${cx.plan} · ${cx.step.replace(/ · .*/,'')}</div></div><button class="ib" data-a="sclose" aria-label="Close">${I.xb}</button></div>
   <div class="in chat" id="chat">${chatHtml()}</div>
-  <div class="hfoot"><div class="hlinks" id="hlinks">${helpLinks()}</div><form id="hform" autocomplete="off"><input id="hin" type="text" placeholder="${H.phase==='human'?'Message the specialist':'Describe the problem'}" enterkeyhint="send" aria-label="Message"><button type="submit" class="send" aria-label="Send">${I.send}</button></form></div></div>`;
+  <div class="hfoot"><div class="hlinks" id="hlinks">${helpLinks()}</div><form id="hform" autocomplete="off"><input id="hin" type="text" placeholder="${H.phase==='human'?'Message the specialist':cx.flow?'Describe the problem':'Ask a question'}" enterkeyhint="send" aria-label="Message"><button type="submit" class="send" aria-label="Send">${I.send}</button></form></div></div>`;
 }
 const helpLinks=()=>S.help.phase==='ai'?`<button class="ulink" data-a="human">Talk to a person</button><button class="ulink" data-a="callback">Request a call</button>`:S.help.phase==='wait'?`<span class="sub">Connecting you to a specialist…</span>`:`<button class="ulink" data-a="callback">Request a call</button><button class="ulink" data-a="sclose">Back to change</button>`;
-function updateChat(){const c=$('#chat');if(!c)return;c.innerHTML=chatHtml();c.scrollTop=c.scrollHeight;const l=$('#hlinks');if(l)l.innerHTML=helpLinks();const i=$('#hin');if(i)i.placeholder=S.help.phase==='human'?'Message the specialist':'Describe the problem'}
+function updateChat(){const c=$('#chat');if(!c)return;c.innerHTML=chatHtml();c.scrollTop=c.scrollHeight;const l=$('#hlinks');if(l)l.innerHTML=helpLinks();const i=$('#hin');if(i)i.placeholder=S.help.phase==='human'?'Message the specialist':isFlow()?'Describe the problem':'Ask a question'}
 function aiAnswer(t){const l=t.toLowerCase(),p=plan(S.sel),tot=total(),cur=S.cur;
+  if(!isFlow()){if(/change|switch|cheaper|upgrade|different/.test(l))return `Tap Change plan on Home or Account to compare plans. Your current plan stays the same until you confirm.`;if(/bill|pay|due|autopay/.test(l))return `Your next payment is ${money(cur.price)} on ${cur.next} with AutoPay.`;if(/plan|include|data|hotspot|pick/.test(l))return `You're on ${cur.name}: ${money(cur.price)} a month with ${gb(cur.data)} premium data${cur.hot?` and ${cur.hot} GB hotspot`:''}. Open Plan details for everything included.`;return `Thanks. I've noted that and can pass it to a person if you'd like.`}
   if(/price|cost|bill|pay|\$|expect/.test(l))return `${p.name} is ${money(tot)} a month with AutoPay${S.hot?' (includes the $5 watch line)':''}, plus taxes and fees. Your ${money(cur.price)} stays the same until Jan 1.`;
   if(/discount|promo|lost|deal/.test(l))return cur.promo&&!p.promo?`${p.name} doesn't keep your $10.00 / month device discount. Pick a plan with Picks to keep it.`:`Your $10.00 / month device discount is kept on ${p.name}.`;
   if(/continue|stuck|error|fail|can't|cant|won't|wont|work/.test(l))return `Sorry about that. Nothing has changed and your choices are saved. You can try again.`;
@@ -731,7 +735,7 @@ const A={
  plan:()=>{S.screen='plan';S.open=null;render()},
  toacc:()=>{S.screen='account';render()},
  acc:e=>{const i=+e.dataset.i;S.open=S.open||[];S.open=S.open.includes(i)?S.open.filter(x=>x!==i):[...S.open,i];S.keepScroll=true;render()},
- ask:()=>{}
+ ask:()=>sheet('help')
 };
 $('#phone').addEventListener('click',e=>{
   const t=e.target.closest('[data-a]');if(!t)return;
