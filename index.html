@@ -488,7 +488,7 @@ function plan_(){const c=S.cur;const nm=c.name;return `<div class="screen"><div 
  <div class="line"><b>Alex Rivera</b><span>(555) 010-0142</span><div class="pill2">Upgrade available</div><div class="mockph"></div></div>
  <div class="h2s" style="margin-top:34px">What’s included</div>
  <div class="acc">${INCL().map((r,i)=>`<div class="r ${S.open&&S.open.includes(i)?'o':''}"><button data-a="acc" data-i="${i}">${r[0]}${I.down}</button>${S.open&&S.open.includes(i)?`<p>${r[1]}</p>`:''}</div>`).join('')}</div>
- <div style="height:30px"></div></div></div>`}
+ <div class="pad"></div></div>${nav('account')}</div>`}
 function promoLine(p){return p.promo?`<span class="inl">${I.chk} Promo kept</span>`:`<span class="inl">${I.warn} Promo lost</span>`}
 function home(){
   const c=S.cur;
