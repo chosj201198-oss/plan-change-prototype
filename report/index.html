@@ -62,6 +62,7 @@ td a,p a,li a{color:var(--accent-ink)}
 .fig a{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--rule)}.fig img{width:max(100%,760px);max-width:none;border:0}
 .fig figcaption::before{content:"Swipe the image sideways to read it, or tap to open full size. ";font-style:italic}
 .bars .l{font-size:13px}.chart-t{font-size:16px}}
+.lead{display:block;margin-bottom:2px}
 </style>
 </head>
 <body>
@@ -1677,7 +1678,7 @@ let store = null; try { store = window.localStorage; } catch (e) {}
 
 const block = (b, sid, bi) => {
   if (b.img) return `<figure class="fig"><a href="${esc(b.img)}" target="_blank"><img src="${esc(b.img)}" alt="${esc(b.alt)}" loading="lazy"></a><figcaption>${md(b.caption || '')}</figcaption></figure>`;
-  if (b.p != null) return `<p>${md(b.p)}</p>`;
+  if (b.p != null) return `<p>${md(b.p).replace(/^<b>([^<]+)<\/b>\s+(?=\S)/, '<b class="lead">$1</b>')}</p>`;
   if (b.cols) return `<div class="cols">${b.cols.map(p => `<p>${md(p)}</p>`).join('')}</div>`;
   if (b.h3) return `<h3 id="${esc(b.id || '')}">${md(b.h3)}</h3>`;
   if (b.list) return `<ul>${b.list.map(i => `<li>${md(i)}</li>`).join('')}</ul>`;
