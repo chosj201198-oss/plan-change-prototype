@@ -1364,7 +1364,7 @@ td a,p a,li a{color:var(--accent-ink)}
      "p": "World Wide Web Consortium. (2026, November 16). *Understanding SC 1.4.3: Contrast (minimum) (Level AA)*. [w3.org](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)"
     },
     {
-     "p": "**Our own data :** T-Life customer survey (2026, October 29 to November 4), Google Form, 13 responses, 11 from current users. T-Life usability test (v1), four participants, five tasks (2026). Team observations and screenshots of the T-Life Home, Account and plan-change screens (2026). Team notes on app-store reviews (2026)."
+     "p": "**Our own data:** T-Life customer survey (2026, October 29 to November 4), Google Form, 13 responses, 11 from current users. T-Life usability test (v1), four participants, five tasks (2026). Team observations and screenshots of the T-Life Home, Account and plan-change screens (2026). Team notes on app-store reviews (2026)."
     },
     {
      "p": "**Tools.** Figma with its AI agents (screen design); Claude Code (prototype); HTML (flow, journey and heuristic-evaluation diagrams); Google Forms (survey); a spreadsheet (test log and survey export)."
@@ -1678,7 +1678,7 @@ let store = null; try { store = window.localStorage; } catch (e) {}
 
 const block = (b, sid, bi) => {
   if (b.img) return `<figure class="fig"><a href="${esc(b.img)}" target="_blank"><img src="${esc(b.img)}" alt="${esc(b.alt)}" loading="lazy"></a><figcaption>${md(b.caption || '')}</figcaption></figure>`;
-  if (b.p != null) return `<p>${md(b.p).replace(/^<b>([^<]+)<\/b>\s+(?=\S)/, '<b class="lead">$1</b>')}</p>`;
+  if (b.p != null) return `<p>${md(b.p).replace(/^<b>([^<]+[.:])<\/b>\s+(?=\S)/, '<b class="lead">$1</b>')}</p>`;
   if (b.cols) return `<div class="cols">${b.cols.map(p => `<p>${md(p)}</p>`).join('')}</div>`;
   if (b.h3) return `<h3 id="${esc(b.id || '')}">${md(b.h3)}</h3>`;
   if (b.list) return `<ul>${b.list.map(i => `<li>${md(i)}</li>`).join('')}</ul>`;
