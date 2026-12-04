@@ -57,6 +57,11 @@ figcaption{font-size:12px;color:var(--muted);margin-top:10px}
 .frame{aspect-ratio:auto;height:min(88vh,900px)}
 td a,p a,li a{color:var(--accent-ink)}
 .cover h1{max-width:28ch;font-size:clamp(28px,4.6vw,46px)}
+.fig a{display:block}
+@media(max-width:600px){body{font-size:15px;line-height:1.5}section{padding-top:28px}p{margin-bottom:10px}.cols{columns:1}h3{font-size:16px;margin-top:20px}
+.fig a{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--rule)}.fig img{width:max(100%,760px);max-width:none;border:0}
+.fig figcaption::before{content:"Swipe the image sideways to read it, or tap to open full size. ";font-style:italic}
+.bars .l{font-size:13px}.chart-t{font-size:16px}}
 </style>
 </head>
 <body>
