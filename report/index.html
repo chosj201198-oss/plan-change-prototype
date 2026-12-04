@@ -1673,17 +1673,18 @@ td a,p a,li a{color:var(--accent-ink)}
 {
 const R = JSON.parse(document.getElementById('report').textContent);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lead = s => s.replace(/^<b>([^<]+[.:])<\/b>\s+(?=\S)/, '<b class="lead">$1</b>');
 const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*\s][^*]*?)\*(?!\*)/g, '$1<i>$2</i>').replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>').replace(/\[TODO:[^\]]*\]/g, m => `<span class="todo">${m}</span>`);
 const pct = (n, t) => Math.round(n / t * 100);
 let store = null; try { store = window.localStorage; } catch (e) {}
 
 const block = (b, sid, bi) => {
   if (b.img) return `<figure class="fig"><a href="${esc(b.img)}" target="_blank"><img src="${esc(b.img)}" alt="${esc(b.alt)}" loading="lazy"></a><figcaption>${md(b.caption || '')}</figcaption></figure>`;
-  if (b.p != null) return `<p>${md(b.p).replace(/^<b>([^<]+[.:])<\/b>\s+(?=\S)/, '<b class="lead">$1</b>')}</p>`;
+  if (b.p != null) return `<p>${lead(md(b.p))}</p>`;
   if (b.cols) return `<div class="cols">${b.cols.map(p => `<p>${md(p)}</p>`).join('')}</div>`;
   if (b.h3) return `<h3 id="${esc(b.id || '')}">${md(b.h3)}</h3>`;
-  if (b.list) return `<ul>${b.list.map(i => `<li>${md(i)}</li>`).join('')}</ul>`;
-  if (b.olist) return `<ol>${b.olist.map(i => `<li>${md(i)}</li>`).join('')}</ol>`;
+  if (b.list) return `<ul>${b.list.map(i => `<li>${lead(md(i))}</li>`).join('')}</ul>`;
+  if (b.olist) return `<ol>${b.olist.map(i => `<li>${lead(md(i))}</li>`).join('')}</ol>`;
   if (b.refs) return `<ol class="refs">${b.refs.map(i => `<li>${md(i)}</li>`).join('')}</ol>`;
   if (b.callout) return `<div class="callout"><h4>${md(b.callout.title)}</h4><ol>${b.callout.items.map(i => `<li>${md(i)}</li>`).join('')}</ol></div>`;
   if (b.quotes) return `<div class="callout"><h4>Quotes from interviews</h4>${b.quotes.map(q => `<blockquote>“${md(q.text)}” — ${md(q.who)}</blockquote>`).join('')}</div>`;
