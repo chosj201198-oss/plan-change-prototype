@@ -22,7 +22,7 @@ html{scroll-padding-top:72px;scroll-behavior:smooth}@media(prefers-reduced-motio
 .cover .by{margin-top:28px;font-size:14px;opacity:.95}
 nav{position:sticky;top:0;z-index:5;border-bottom:1px solid var(--rule);background:var(--bg)}
 #navlist{display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px);scrollbar-width:none}#navbtn{display:none}
-@media(max-width:899px){#navbtn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:0 max(5vw,16px);font:inherit;font-size:14px;font-weight:600;color:var(--ink);background:none;border:0;text-align:start;cursor:pointer}#navbtn::after{content:"";flex:none;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}#navbtn[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}#navlist{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;gap:0;padding:4px 0;max-height:calc(100dvh - 56px);overflow-y:auto;background:var(--bg);border-bottom:1px solid var(--rule);box-shadow:0 8px 16px rgb(0 0 0/.15)}#nav.open #navlist{display:flex}#navlist a{font-size:15px;line-height:1.35;padding:13px max(5vw,16px);border-radius:0}}
+@media(max-width:899px){#navbtn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:0 max(5vw,16px);font:inherit;font-size:14px;font-weight:600;color:var(--ink);background:none;border:0;text-align:start;cursor:pointer}#navbtn::after{content:"";flex:none;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}#navbtn[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}#navlist{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;gap:0;padding:4px 0;max-height:calc(100dvh - 56px);overflow-y:auto;background:var(--bg);border-bottom:1px solid var(--rule);box-shadow:0 8px 16px rgb(0 0 0/.15)}#nav.menu #navlist{display:flex}#navlist a{font-size:15px;line-height:1.35;padding:13px max(5vw,16px);border-radius:0}}
 nav a{flex:none;color:var(--muted);text-decoration:none;font-size:13px;padding:8px 10px;border-radius:4px}
 nav a:hover,nav a.on{color:var(--accent-ink);background:var(--soft)}
 main{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 64px}
@@ -1733,8 +1733,8 @@ document.querySelectorAll('.tasks input').forEach(i => {
 // highlight the section in view
 const links = [...document.querySelectorAll('nav a')];
 const nav = document.getElementById('nav'), list = document.getElementById('navlist'), btn = document.getElementById('navbtn');
-const setNav = open => { nav.classList.toggle('open', open); btn.setAttribute('aria-expanded', open); };
-btn.textContent = links[0].textContent; btn.addEventListener('click', e => { e.stopPropagation(); setNav(!nav.classList.contains('open')); });
+const setNav = open => { nav.classList.toggle('menu', open); btn.setAttribute('aria-expanded', open); };
+btn.textContent = links[0].textContent; btn.addEventListener('click', e => { e.stopPropagation(); setNav(!nav.classList.contains('menu')); });
 list.addEventListener('click', e => { if (e.target.closest('a')) setNav(false); });
 document.addEventListener('click', e => { if (!nav.contains(e.target)) setNav(false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { setNav(false); btn.focus(); } });
