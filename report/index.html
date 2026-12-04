@@ -1685,7 +1685,7 @@ const block = (b, sid, bi) => {
     const vals = f == null ? [] : [...new Set(t.rows.map(r => r[f]))];
     const chips = f == null ? '' : `<div class="chips" role="group" aria-label="Filter by ${esc(t.head[f])}" data-t="${sid}-${bi}">` +
       ['All', ...vals].map((v, i) => `<button type="button" data-v="${i ? esc(v) : ''}" aria-pressed="${!i}">${esc(v)}</button>`).join('') + '</div>';
-    return chips + `<div class="scroll"><table class="stack" id="${sid}-${bi}"><thead><tr>${t.head.map(h => `<th>${md(h)}</th>`).join('')}</tr></thead><tbody>` +
+    return chips + `<div class="scroll"><table class="${t.head.length > 2 ? 'stack' : ''}" id="${sid}-${bi}"><thead><tr>${t.head.map(h => `<th>${md(h)}</th>`).join('')}</tr></thead><tbody>` +
       t.rows.map(r => `<tr data-f="${f == null ? '' : esc(r[f])}">${r.map((c, i) => `<td data-l="${esc(t.head[i])}">${md(c)}</td>`).join('')}</tr>`).join('') + '</tbody></table></div>';
   }
   if (b.chart) {
