@@ -1,0 +1,1733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Changing a Plan in T-Life: A Redesign of the Home Screen and Change Plan Flow</title>
+<style>
+/* VOICE: a printed student research report turned into a calm reading page
+   IDEA: the signal-portrait PDF: red cover band, plain red section heads, red callout boxes
+   PICTURE: the findings chart and the live prototype are the two exhibits
+   COLOUR and TYPE: report red on white (deep charcoal at night); Helvetica Neue, four sizes
+   LAYOUT: cover band, sticky section links, one 760px reading column, wide exhibits */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17181a);--ink:light-dark(#222,#ececec);--muted:light-dark(#6b6b6b,#a3a3a3);
+  --accent:#d7323a;--accent-ink:light-dark(#c42a32,#ff6b70);--rule:light-dark(#e3e3e3,#2f3134);--soft:light-dark(#f6f6f4,#222427);--bar:light-dark(#c4c4bc,#4a4c50);--todo:light-dark(#fff3a8,#5a4f10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip}
+html{scroll-padding-top:72px;scroll-behavior:smooth}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.cover{background:var(--accent);color:#fff;padding:clamp(32px,6vw,80px) max(5vw,16px) clamp(28px,4vw,48px)}
+.cover h1{font-size:clamp(32px,6vw,52px);line-height:1.05;margin:0;text-transform:uppercase;text-wrap:balance;max-width:16ch}
+.cover .sub{margin:14px 0 0;font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+.cover .by{margin-top:28px;font-size:14px;opacity:.95}
+nav.scroll{display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px);border-bottom:1px solid var(--rule);background:var(--bg)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+nav a{flex:none;color:var(--muted);text-decoration:none;font-size:13px;padding:8px 10px;border-radius:4px}
+nav a:hover,nav a.on{color:var(--accent-ink);background:var(--soft)}
+main{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 64px}
+section{padding-top:40px;max-width:760px}section.wide{max-width:none}
+h2{color:var(--accent-ink);text-transform:uppercase;font-size:clamp(24px,3.4vw,32px);line-height:1.05;margin:0 0 14px}
+h3{color:var(--accent-ink);font-size:17px;margin:26px 0 6px}
+p{margin:0 0 12px}.cols{columns:2 320px;column-gap:32px}.cols p{break-inside:avoid}
+.todo{background:var(--todo);padding:0 4px}
+.callout{border:2px solid var(--accent);margin:18px 0}.callout h4{margin:0;background:var(--accent);color:#fff;text-align:center;font-size:13px;letter-spacing:.05em;text-transform:uppercase;padding:6px}
+.callout ol,.callout ul,.callout blockquote{margin:12px 16px}.callout blockquote{font-style:italic}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0}
+th{background:var(--accent);color:#fff;text-align:left;padding:7px 9px;font-weight:600}td{border-bottom:1px solid var(--rule);padding:7px 9px;vertical-align:top}
+tr.hide{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips button{font:inherit;font-size:13px;min-height:36px;padding:0 12px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:18px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+button:focus-visible,a:focus-visible,iframe:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+figure{margin:20px 0}.chart-t{font-weight:700;font-size:18px;margin:0}.chart-s{color:var(--muted);font-size:14px;margin:2px 0 14px}
+.bars{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:8px 12px;align-items:center}
+.bars .l{text-align:right;font-size:14px}.bars .t{display:flex;align-items:center;gap:8px}
+.bars .b{height:26px;background:var(--bar);border-radius:2px;transition:width .4s}.bars .b.hi{background:var(--accent)}.bars .v{font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+figcaption{font-size:12px;color:var(--muted);margin-top:10px}
+.proto{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:12px}
+.frame{border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:var(--soft);aspect-ratio:16/10}
+.frame iframe{width:100%;height:100%;border:0;display:block}.frame img{width:100%;height:100%;object-fit:cover;display:block}
+.frame .ph{height:100%;display:grid;place-items:center;text-align:center;padding:24px;color:var(--muted)}
+.open{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;background:var(--accent);color:#fff;text-decoration:none;font-weight:600;border-radius:4px;margin:12px 0}
+.tasks{list-style:none;padding:0;margin:0}.tasks li{border-bottom:1px solid var(--rule);padding:10px 0}.tasks label{display:flex;gap:10px;cursor:pointer}
+.tasks input{width:20px;height:20px;flex:none;accent-color:var(--accent);margin-top:2px}.tasks small{display:block;color:var(--muted)}
+.refs{padding-left:2em;text-indent:-2em;list-style:none}
+@media(max-width:820px){.proto{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:600;white-space:normal}.bars{grid-template-columns:minmax(0,7em) minmax(0,1fr)}}
+.fig img{width:100%;height:auto;display:block;border:1px solid var(--rule)}
+.frame{aspect-ratio:auto;height:min(88vh,900px)}
+td a,p a,li a{color:var(--accent-ink)}
+.cover h1{max-width:28ch;font-size:clamp(28px,4.6vw,46px)}
+</style>
+</head>
+<body>
+<header class="cover" id="cover"></header>
+<nav class="scroll" id="nav" aria-label="Sections"></nav>
+<main id="main"></main>
+
+<!--
+  REPORT DATA. Fill from the approved Doc; keep its words and order.
+  Text is escaped; **bold** and [TODO: ...] are the only markup.
+  Block kinds: p, cols (array of paragraphs), h3, list, olist, table {head, rows, filter: column index},
+  chart {title, sub, rows:[{label,n}], caption, unit}, quotes [{text, who}], callout {title, items},
+  refs, prototype {url, mode:'live'|'link', poster: data: URI or '', tasks:[{task, hint}]}.
+  mode 'live' embeds the prototype (use when this file is hosted on GitHub Pages or any normal site);
+  mode 'link' shows the poster and an Open button (Claude artifacts block frames from other sites).
+-->
+<script type="application/json" id="report">
+{
+ "title": "Changing a Plan in T-Life: A Redesign of the Home Screen and Change Plan Flow",
+ "subtitle": "MIS 6396 Interface Design Project (Assignment #6), Report",
+ "byline": [
+  "Seungjun Cho, Ojas Jain, Arpit Sureshbhai Kakadiya and Phillip Lin"
+ ],
+ "sections": [
+  {
+   "id": "1-executive-summary",
+   "title": "1. Executive Summary",
+   "blocks": [
+    {
+     "p": "We looked at why customers who want to change their plan in T-Mobile's T-Life app get stuck. We then redesigned the Home screen and the Change plan flow. Our evidence was an 11-person survey of current users, nine Reddit threads, five Google Play reviews, two articles and two interviews. We also used our own screenshots and a heuristic evaluation of seven screens (18 findings, three major). It points to two breakpoints. First, customers cannot find where to start, because Home shows no plan or bill and the plan sits behind \"More.\" Second, they struggle to see what the new bill will be, because the largest number on a plan card is the change and not the new total."
+    },
+    {
+     "p": "The redesign is designed to address both. Home opens on the plan, the monthly bill and a Change plan button, with offers below. Four in-app steps (Compare, Customize, Review, Done) lead with the new total, keep the current bill in view, and offer \"Keep current plan\" on Compare and Review. The final screens also include a failure state (\"Nothing has changed\"), a discard confirmation and a help path that reaches a person with the plan and step attached."
+    },
+    {
+     "p": "We tested the first prototype (v1) with the four members of our own team on five tasks. All four found their plan and Change plan on Home, and 19 of 20 attempts were coded as finished without help. By each task's own success rule, 10 of 20 were met, 5 could not be verified and 5 were not met. Nobody reached a person when asking for help. In addition, one participant could not finish because the prototype's default carousel showed only 3 plans and the others could be compared but not chosen."
+    },
+    {
+     "p": "**The final screens (v2) have not been tested with users.** We also did not measure whether customers can state their new bill correctly, and we have no baseline from the current app. The next step is to retest v2 with at least five independent people."
+    }
+   ]
+  },
+  {
+   "id": "2-introduction-and-problem",
+   "title": "2. Introduction and Problem",
+   "blocks": [
+    {
+     "h3": "2.1 The app and our scope",
+     "id": "2-1-the-app-and-our-scope"
+    },
+    {
+     "p": "T-Life is T-Mobile's mobile account app for iOS and Android. Customers use it to pay bills, check usage, manage lines and change plans. For the telecommunications prompt (a customer self-service app), we narrowed our work to two parts of T-Life: the Home screen and the in-app Change plan flow. These two are where a customer who wants a different plan starts and where the task succeeds or fails."
+    },
+    {
+     "h3": "2.2 Who we designed for",
+     "id": "2-2-who-we-designed-for"
+    },
+    {
+     "p": "Our users are current T-Mobile customers who manage their own account in the app. We represent them with one persona, Jordan, a customer who wants to change a plan and gets stuck. Jordan is an existing customer who already pays a bill and wants to know what a different plan would cost."
+    },
+    {
+     "p": "Jordan is a composite persona built from our survey, public posts, interviews and screenshots. It is not a real person, and we left out age, job and other details that we have no evidence for."
+    },
+    {
+     "table": {
+      "head": [
+       "Persona",
+       "Jordan, the stuck plan changer"
+      ],
+      "rows": [
+       [
+        "**Who**",
+        "A current T-Mobile customer who manages their own account in the app. May manage several lines (the current-app screenshot we reviewed shows six lines on one account)"
+       ],
+       [
+        "**Trigger**",
+        "A bill, an offer or a new need makes them want to change plans"
+       ],
+       [
+        "**Goals**",
+        "Find where to start without hunting. Know what the new monthly bill will be. Keep any promotion they already have. Finish in the app and know it worked"
+       ],
+       [
+        "**Frustrations**",
+        "Plan and bill are not on Home, and the plan sits behind \"More\" (4 of 11 survey respondents had trouble finding things). The largest number on a plan card is the change, not the new bill. One plan shows at a time. If something fails, chat or 611 sends them back to the app"
+       ],
+       [
+        "**Behavior**",
+        "Scans Home, then tries More or the Account tab. Gives up or calls support when the path is unclear"
+       ],
+       [
+        "**What would help**",
+        "Plan, bill and Change plan on Home. New total first. A clear \"Keep current plan.\" Help that already knows the plan and step"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Where this persona comes from: the survey (finding things, errors, unsure an action worked), the public accounts (support loop, ads for upgrades), the heuristic review (#1, #11, #12) and our interviews. Jordan's thoughts and feelings on the journey maps are our estimates."
+    },
+    {
+     "h3": "2.3 The problem: two breakpoints",
+     "id": "2-3-the-problem-two-breakpoints"
+    },
+    {
+     "p": "Public criticism of T-Life is easy to find. Android Authority asked whether the app is \"finally any good\" nearly two years after launch (Grush, 2025). Wccftech also reported continuing complaints about missing features and poor functionality across Reddit (Ijaz, 2025). Our own review of the plan-change path found that Jordan's trouble falls at two points."
+    },
+    {
+     "p": "**Breakpoint 1: finding the start.** On the first view of Home, the screenshots we reviewed show no plan name, no bill and no Change plan button. Instead, a large device offer fills much of the screen. The route to the plan runs through \"More,\" where it is labelled \"My Plan.\" On the Account tab the same destination is called \"Plan details\" and the action is \"Change plan.\" A customer has to guess which name leads where."
+    },
+    {
+     "p": "**Breakpoint 2: understanding the choice.** After tapping Change plan, the dark app switches to a white, web-style page and the tab bar disappears. The largest number on a plan card is the change in price, not the new monthly bill. Only one plan card shows at a time. \"Picks\" is used before it is explained, and nothing says how many steps remain."
+    },
+    {
+     "h3": "2.4 What this report covers",
+     "id": "2-4-what-this-report-covers"
+    },
+    {
+     "p": "The redesign puts plan, bill and Change plan on Home. It replaces the web-style page with four in-app steps (Compare, Customize, Review, Done), shows the new total first and offers \"Keep current plan\" on the Compare and Review steps. The rest of this report follows the assignment's required content in order:"
+    },
+    {
+     "list": [
+      "how we gathered and used user research (Section 3);",
+      "the emotional, social and cognitive aspects of Jordan's behavior (Section 4);",
+      "the customer journey, current and redesigned (Section 5);",
+      "why the interface is designed as it is, against the seven UX principles (Section 6);",
+      "the prototype (Section 7);",
+      "usability testing and evaluation (Section 8); and",
+      "conclusions and limits (Section 9)."
+     ]
+    },
+    {
+     "p": "Throughout, we separate what the evidence shows from what we only expect the redesign to do."
+    }
+   ]
+  },
+  {
+   "id": "3-user-research-and-data-application",
+   "title": "3. User Research and Data Application",
+   "blocks": [
+    {
+     "h3": "3.1 What we collected",
+     "id": "3-1-what-we-collected"
+    },
+    {
+     "p": "We combined five sources. No single one is strong on its own, so we looked for findings that appeared in more than one."
+    },
+    {
+     "table": {
+      "head": [
+       "Method",
+       "Amount",
+       "What it gave us",
+       "Main limit"
+      ],
+      "rows": [
+       [
+        "Customer survey (Google Form, Oct 29 to Nov 4, 2026)",
+        "11 current users (see rule below)",
+        "Task, outcome, difficulty and ease, in the respondents' words",
+        "Small and self-selected"
+       ],
+       [
+        "Public customer accounts",
+        "9 Reddit threads (r/tmobile and r/T_mobile_), 5 Google Play reviews (Google Play, 2026), 2 articles (Grush, 2025; Ijaz, 2025)",
+        "How customers describe the problems unprompted",
+        "Skews toward complaints; we coded them ourselves"
+       ],
+       [
+        "Interviews",
+        "2 sessions, run by Phillip Lin by call and chat, with screen recordings",
+        "Customer accounts of the plan-change experience. The browser handoff came up, and we saw that it leads to a new plan overview page",
+        "Two sessions only. Interviewees are not named, to protect their privacy"
+       ],
+       [
+        "Direct observation",
+        "Team screenshots of Home, Account, Plan details and plan-change screens; Verizon and Mint Home screens",
+        "What the screens actually show",
+        "Screens came from two accounts; later steps were not captured"
+       ],
+       [
+        "Heuristic review",
+        "7 screens, 18 findings",
+        "A structured inspection against Nielsen's 10 heuristics",
+        "Single pass, AI-assisted, static screenshots (Section 8)"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "**Survey counting rule.** The export has 14 rows. We removed one respondent who is not a T-Mobile customer and who answered outside the collection window, leaving 13 responses. Two of those said they had never used the app, leaving **11 current users**. All counts below use the 11. One response also contained an unrelated advertisement, which we ignored. Respondents' contact details are not reproduced here."
+    },
+    {
+     "h3": "3.2 What the survey showed",
+     "id": "3-2-what-the-survey-showed"
+    },
+    {
+     "p": "Five of the 11 finished what they wanted completely in the app, three finished partly in the app, one had to use another channel and two did not finish. Both of the two who did not finish gave \"change my plan, add-ons, or account settings\" as their main reason for the visit. "
+    },
+    {
+     "p": "A third respondent with the same reason, who visited in the past month, finished completely in the app and found it very easy, so the problem is not universal."
+    },
+    {
+     "img": "img/fig01.png",
+     "alt": "Chart 1. Survey outcomes",
+     "caption": "Chart 1. Whether the 11 current users finished what they wanted (table in Appendix B)."
+    },
+    {
+     "list": [
+      "**Finding things:** 4 of 11 named \"finding the feature or information I needed\" as a difficulty. Both people who did not finish a change to their plan, add-ons or settings were among them.",
+      "**Understanding:** 1 of 11 named \"understanding the information or instructions shown.\" One person, whose task was to activate or upgrade a line, asked for clearer phone-line and upgrade prices.",
+      "**Errors and confirmation:** 2 of 11 reported slow loading, errors or blank screens, and 2 of 11 were unsure whether their action had worked. These were not all plan-change tasks.",
+      "**Ease:** 6 of 11 rated their visit \"very easy,\" 2 \"somewhat easy,\" 2 \"somewhat difficult,\" and 1 chose \"literally impossible due to incompetent app design.\""
+     ]
+    },
+    {
+     "img": "img/fig02.png",
+     "alt": "Chart 2. Survey difficulties",
+     "caption": "Chart 2. Difficulties named by the 11 current users; finding the feature or information is the most common."
+    },
+    {
+     "p": "One respondent who failed asked for \"basic competence, such as links that actually work.\" Another, who last used the app \"years ago,\" asked for \"a more user-friendly interface.\" One asked for bigger text."
+    },
+    {
+     "h3": "3.3 Putting the sources together",
+     "id": "3-3-putting-the-sources-together"
+    },
+    {
+     "p": "The survey tells us that finding things and plan change go wrong for some people. It cannot tell us where on the screen. The public accounts and our screenshots fill that in."
+    },
+    {
+     "table": {
+      "head": [
+       "Finding",
+       "Survey",
+       "Public accounts",
+       "Observation",
+       "Conclusion"
+      ],
+      "rows": [
+       [
+        "Customers cannot find the plan-change start",
+        "4 of 11 had trouble finding things",
+        "None recorded in our notes",
+        "Home first view shows no plan or bill; plan sits behind \"More\" (heuristic #1, Major)",
+        "**Supported** by survey and inspection. Show plan, bill and Change plan on Home"
+       ],
+       [
+        "Ads crowd out account tasks",
+        "Not asked",
+        "App-store reviews describe the app as full of ads for upgrades and extras (Google Play, 2026)",
+        "A large device offer is the first content card (heuristic #4, Minor)",
+        "**Supported by two sources.** Move offers below account tasks"
+       ],
+       [
+        "Customers misread the new bill",
+        "No direct survey evidence (one comment on line and upgrade prices is a different task)",
+        "A thread titled \"Confused about plans\" exists (Reddit user, n.d.-c); we cite it by title only",
+        "Large figure on the plan card is the increase, not the new bill (heuristic #12, Major)",
+        "**Supported by inspection only.** Not yet measured with customers. Lead with the new total"
+       ],
+       [
+        "Failures leave customers stuck",
+        "2 of 11 hit errors; 1 got no useful help",
+        "Reddit threads describe a support loop (as coded in our journey map from the Reddit threads)",
+        "Error and confirmation screens were not captured",
+        "**Not observed directly.** Design an explicit failure and help path"
+       ],
+       [
+        "Web-style page breaks the app feel",
+        "Not asked",
+        "Not raised",
+        "Dark app turns white and the tab bar disappears (heuristic #11, Major); raised in the interviews, where we also saw that the handoff leads to a new plan overview page",
+        "**Supported by inspection and one interview.** Effect on customers unconfirmed; check whether it is an in-app view or an external browser"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "The heuristic findings carry the severity from Section 8. Our journey map marks each pain point with its source (survey, Reddit, team observation, interview or our own review), so a reader can see which findings rest on more than one."
+    },
+    {
+     "h3": "3.4 How the research shaped the design",
+     "id": "3-4-how-the-research-shaped-the-design"
+    },
+    {
+     "p": "Each decision below traces to a finding above. Section 6 gives the full rationale."
+    },
+    {
+     "table": {
+      "head": [
+       "Design decision",
+       "Finding it answers"
+      ],
+      "rows": [
+       [
+        "Plan, bill and Change plan on Home's first view; offers below",
+        "Cannot find the start; ads crowd out tasks"
+       ],
+       [
+        "One action name (\"Change plan\") on Home, Account and Plan details; page naming only partly settled (Home says \"My plan,\" Account says \"Plan details\")",
+        "Three names for one destination"
+       ],
+       [
+        "Four in-app steps with a step count",
+        "Web-style page; no progress indicator"
+       ],
+       [
+        "New total first, difference beside it, current bill pinned",
+        "Large figure is the change, not the bill"
+       ],
+       [
+        "\"Keep current plan\" on Compare and Review; back and close on every step",
+        "No clear way to stay put"
+       ],
+       [
+        "Failure screen that says nothing changed, plus help that receives the plan and step",
+        "Support loop; unsure the action worked"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "We then tested the first prototype with the four members of our team. Section 8 reports what that test found and the second round of screens we drew in response."
+    },
+    {
+     "h3": "3.5 Background: how T-Mobile moved customers into T-Life",
+     "id": "3-5-background-how-t-mobile-moved-customers-into-t-life"
+    },
+    {
+     "p": "T-Life did not start as a new app. T-Mobile announced in January 2024 that the existing T-Mobile Tuesdays app would be updated and renamed T-Life, so customers would not need a new download. Android users received it in a staggered rollout that ran into early February (Droid Life, 2024). T-Life then took on account management and chat support. In November 2024, the old T-Mobile app was removed from the app stores and customers were told to switch (Android Central, n.d.)."
+    },
+    {
+     "p": "By late 2025, according to Android Authority, customers could use the app for mobile service, home internet, payments, activations, switching plans, adding phones and upgrading devices without talking to a representative. It also carried T-Mobile Tuesdays offers, Magenta Status perks and shopping. It had absorbed T-Mobile Tuesdays and T-Mobile Money, and many in-store processes now relied on it (Grush, 2025)."
+    },
+    {
+     "p": "Wccftech describes the same shift as a move to self-service, in which T-Life became the main channel for tasks that used to happen in stores. Some features, such as self-service SIM swap and business-account support, returned or rolled out in stages (Ijaz, 2025)."
+    },
+    {
+     "p": "T-Life is a \"super app\" for paying, shopping, rewards and account changes, so a customer who only wants to change a plan passes through all of those on the way. That is why we kept our scope to Home and the Change plan flow. The history also explains the tension we found: the business has reasons to promote offers in a single app, and customers who came for an account task experience those offers as noise. Android Authority reports users saying the app constantly pushes promotions, which the older apps did not do (Grush, 2025)."
+    },
+    {
+     "h3": "3.6 What customers say publicly",
+     "id": "3-6-what-customers-say-publicly"
+    },
+    {
+     "p": "We collected nine Reddit threads and five Google Play reviews, and read two articles. We coded what we found into four themes, shown with the survey count where we have one."
+    },
+    {
+     "table": {
+      "head": [
+       "Theme",
+       "What the public accounts say",
+       "Survey"
+      ],
+      "rows": [
+       [
+        "**Hard to navigate**",
+        "The interface is described as slow, clunky and confusing (Grush, 2025; Ijaz, 2025)",
+        "4 of 11 had trouble finding things"
+       ],
+       [
+        "**Ads over tasks**",
+        "App-store reviews describe the app as full of ads for upgrades and extras when customers want balances and accounts (Google Play, 2026); users also report constant promotions (Grush, 2025)",
+        "Not asked"
+       ],
+       [
+        "**Bugs and errors**",
+        "Reddit threads and articles report activation, transfer and login problems (Grush, 2025). Thread titles include \"TLife is such an awful buggy app\" (Reddit user, n.d.-i)",
+        "2 of 11 hit errors or blank screens"
+       ],
+       [
+        "**Support loop**",
+        "Customers are sent to chat or 611 and then back to the app. One report in Wccftech describes chat unable to help with an eSIM problem and sending the customer to a store (Ijaz, 2025)",
+        "1 of 11 got no useful help"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "The Reddit column of this table rests on thread titles and on our team's coding of the threads, as recorded in our journey map. The three short quotes below are cited to the Reddit threads as a group (see References). On navigation, one customer wrote that features are \"buried in 7 levels of submenus.\" On ads, the app was called \"an ad feed.\" On support, one customer \"found the answer through Google\" instead of through the app's own help."
+    },
+    {
+     "p": "The articles also give a more balanced picture. Android Authority credits the app with letting customers make most plan changes on their own. Its reader poll was also split: 47% of 70 voters said it is the worst, 30% said they do not mind it, and 14% said it is better than it was (Grush, 2025). That matches our survey, where most respondents found the app easy (6 of 11). It also shows that our focus is a specific problem inside an app that works for many people."
+    },
+    {
+     "h3": "3.7 Limits",
+     "id": "3-7-limits"
+    },
+    {
+     "p": "Eleven survey respondents and two interviews cannot stand for all T-Life customers, so we report counts and avoid percentages. Reddit and app-store reviews favor people with a complaint. We coded the public accounts ourselves. Our competitor observation (Verizon and Mint show bill, plan and payment on Home) is only a lead to test with customers."
+    }
+   ]
+  },
+  {
+   "id": "4-understanding-people-emotional-social-and-cognitive-interaction",
+   "title": "4. Understanding People: Emotional, Social and Cognitive Interaction",
+   "blocks": [
+    {
+     "p": "Understanding users is the starting point of UX design, and the course singles out three kinds of interaction: emotional, social and cognitive (Neal, 2026a). We use them to explain why Jordan gets stuck and what each design choice is meant to change. Where a point rests on our own judgment rather than evidence, we say so."
+    },
+    {
+     "h3": "4.1 Emotional interaction",
+     "id": "4-1-emotional-interaction"
+    },
+    {
+     "p": "Plutchik's wheel gives labels for the feelings involved: anger, fear, sadness, anticipation, joy, surprise, disgust and trust (Neal, 2026a). Three matter here."
+    },
+    {
+     "list": [
+      "**Anger and sadness at being blocked.** Public accounts are blunt. Thread titles include \"T-Life app is trash\" and \"TLife is such an awful buggy app\" (Reddit user, n.d.-g, n.d.-i). Similarly, one survey respondent who could not change a plan, add-on or setting called the app \"literally impossible due to incompetent app design.\" These feelings come from customers who failed. However, most survey respondents (6 of 11) found the app very easy.",
+      "**Fear of a surprise bill.** Changing a plan is a money decision. When the biggest figure on a card is an increase (\"↑ $104.05/mo\") and the new total is not on the card (heuristic finding #12), a customer has to do arithmetic to find out what they will pay. We expect this to cause worry, but we have not measured it. The emotion lines on our journey maps are team estimates.",
+      "**Trust at the moment of commitment.** The customer decides whether to trust the change on the Review and error screens. The Review screen states the current bill, the new bill and the difference, lists what the customer gains and loses, and notes \"plus taxes and fees\" and a possible device connection charge. The error screen says \"We couldn't complete your change. Nothing has changed,\" and adds that the customer's choices are saved."
+     ]
+    },
+    {
+     "p": "The course also describes three levels of emotional design (Neal, 2026a). In our redesign, each level looks like this:"
+    },
+    {
+     "list": [
+      "Visceral (first impression): Home opens on the customer's plan and bill instead of an advertisement.",
+      "Behavioral (how it works): one clear step at a time with a step count.",
+      "Reflective (what the customer concludes afterward): a Done screen that states what changed."
+     ]
+    },
+    {
+     "p": "The v1 test supports the first level. All four participants found their plan on Home without help, and one said the first thing they saw was \"exactly what you want to see.\""
+    },
+    {
+     "h3": "4.2 Social interaction",
+     "id": "4-2-social-interaction"
+    },
+    {
+     "p": "Plan decisions are rarely made alone. The current-app screenshot we reviewed shows a bill of $336.37 for six lines on one plan, which means one account holder decides for several people. We did not design for household roles, such as letting a line owner see their own share; that is later work."
+    },
+    {
+     "p": "Customers also talk to each other about the app. The nine Reddit threads and five Play reviews are social behavior: people post complaints publicly (Google Play, 2026; nine Reddit threads, see References). In the journey stages of Section 5.1, this is the Advocacy stage turned negative."
+    },
+    {
+     "p": "The app's main social support is its human help. In the Reddit threads, as we applied them in our redesign process, customers describe being sent to chat or 611 and then told to use the app. The v1 test found the same gap in the prototype: all three participants who commented said the help sheet did not lead to a person. Version 2 of the help sheet starts with an AI assistant, then offers \"Talk to a person\" and \"Request a call,\" and the specialist sees the customer's plan and step (v1-to-v2 notes). Testing that change with users is part of the next step."
+    },
+    {
+     "h3": "4.3 Cognitive interaction",
+     "id": "4-3-cognitive-interaction"
+    },
+    {
+     "p": "The course lists four cognitive processes: attention, perception, memory and learning (Neal, 2026a). Each one maps to a finding."
+    },
+    {
+     "table": {
+      "head": [
+       "Process",
+       "What goes wrong in the current app",
+       "What the redesign does"
+      ],
+      "rows": [
+       [
+        "**Attention**",
+        "A large device offer is the first content card and pulls attention from account tasks (#4)",
+        "Plan card and Change plan first; offers below and dismissible"
+       ],
+       [
+        "**Perception**",
+        "The biggest number is the change, so customers can read it as the bill (#12)",
+        "The new total leads, with the difference beside it and the current bill pinned"
+       ],
+       [
+        "**Memory**",
+        "Customers must recall that the plan is under \"More\" and what \"Picks\" means (#1, #3, #14); three names for one destination (#5)",
+        "Plan on the first view; \"Change plan\" used for the action everywhere. The page is still called \"My plan\" on Home and \"Plan details\" under Account, so the naming problem is only partly solved. Picks is explained one tap away (\"See what Picks get you\" in the plan sheet), not on the Compare card itself"
+       ],
+       [
+        "**Learning**",
+        "No step count; the customer cannot tell how much is left (#16)",
+        "\"Step 1 of 4\" with a progress bar"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "A fifth point is workload. The current flow switches to a white, web-style page and removes the tab bar (#11), which asks the customer to re-orient in the middle of a task. The redesign stays inside the app."
+    },
+    {
+     "h3": "4.4 What this means for the design",
+     "id": "4-4-what-this-means-for-the-design"
+    },
+    {
+     "p": "Emotion tells us where to be calm and explicit (money and failure). Social interaction tells us human help must be reachable. Cognition tells us to put the plan and bill on screen so customers do not have to recall them. Section 6 turns these into design decisions."
+    }
+   ]
+  },
+  {
+   "id": "5-customer-journey",
+   "title": "5. Customer Journey",
+   "blocks": [
+    {
+     "h3": "5.1 From the course stages to ours",
+     "id": "5-1-from-the-course-stages-to-ours"
+    },
+    {
+     "p": "The course defines five stages: Awareness, Consideration, Decision, Usage and Post-Purchase, and Advocacy. Jordan is an existing customer, so not every stage applies. We mapped Jordan's six working stages onto them."
+    },
+    {
+     "table": {
+      "head": [
+       "Course stage",
+       "Our stage(s)",
+       "Fit"
+      ],
+      "rows": [
+       [
+        "Awareness",
+        "1 Trigger",
+        "Partial. Jordan already knows T-Mobile. The trigger is a bill, an offer or a new need"
+       ],
+       [
+        "Consideration",
+        "2 Find the entry, 3 Open plan change, 4 Review current bill, 5 Compare and choose",
+        "Strong. Most of the journey, and where the two breakpoints sit"
+       ],
+       [
+        "Decision",
+        "6 Customize and confirm",
+        "Strong. The commitment"
+       ],
+       [
+        "Usage and Post-Purchase",
+        "Done screen, next bill preview, help",
+        "Partial. We designed the outcome and next-bill preview, not long-term use"
+       ],
+       [
+        "Advocacy",
+        "None",
+        "Not designed. Customers' public posts show advocacy turning negative"
+       ]
+      ]
+     }
+    },
+    {
+     "h3": "5.2 Current-state journey",
+     "id": "5-2-current-state-journey"
+    },
+    {
+     "p": "Figure 1 shows the current path. Figure 2 shows the current journey for Jordan, with pain points tagged by evidence (S survey, R Reddit, T team observation, I interview, E heuristic review, H hypothesis)."
+    },
+    {
+     "img": "img/fig03.jpeg",
+     "alt": "Figure 1. Current-state user flow",
+     "caption": "Figure 1. Built from app screenshots, a team walkthrough and one of our two interview sessions. Dashed boxes were not observed."
+    },
+    {
+     "img": "img/fig04.png",
+     "alt": "Figure 2. Current-state journey",
+     "caption": "Figure 2. The pain points draw on the survey, Reddit threads, our observations, one of our two interviews and our heuristic review. The emotion line is a team estimate, not a measurement."
+    },
+    {
+     "p": "The map has two breakpoints. At **stage 2, Find the entry**, the plan sits behind \"More,\" and 4 of 11 survey respondents had trouble finding things. At **stages 4 and 5, Review and Compare**, the screen changes to a web-style page, the largest number is the change, and plans show one at a time. Stage 6 is where public posts describe a support loop."
+    },
+    {
+     "p": "The evidence for these stages has limits. In the survey, 2 of 11 reported errors or blank screens, one while changing a plan, add-on or setting and one while checking usage. So those counts are not specific to this task. We did not capture screens past \"Select and customize,\" so that part rests on customer reports. We also have not confirmed whether the page we call \"web-style\" is an in-app view or an external browser, since our screenshots show no address bar."
+    },
+    {
+     "h3": "5.3 Redesigned journey",
+     "id": "5-3-redesigned-journey"
+    },
+    {
+     "img": "img/fig05.png",
+     "alt": "Figure 3. Redesigned user flow (concept wireframes)",
+     "caption": "Figure 3. Concept wireframes with sample prices ($140 to $165). They came before the final screens in Section 7, which use T-Mobile plan details."
+    },
+    {
+     "img": "img/fig06.png",
+     "alt": "Figure 4. Redesigned journey",
+     "caption": "Figure 4. Same persona and six stages as Figure 2, so the maps compare column by column. The figure was drawn before our usability test; Table 5.4 adds what the test found. The emotion line is the design target, not a result."
+    },
+    {
+     "h3": "5.4 What changes at each stage, and how we checked",
+     "id": "5-4-what-changes-at-each-stage-and-how-we-checked"
+    },
+    {
+     "table": {
+      "head": [
+       "Stage",
+       "Change",
+       "First check, on the v1 prototype (4 participants)"
+      ],
+      "rows": [
+       [
+        "1 Trigger",
+        "Plan and bill on Home's first view",
+        "4 of 4 found their plan on Home without help"
+       ],
+       [
+        "2 Find the entry",
+        "Change plan on Home",
+        "4 of 4 reached the start of the change flow unaided"
+       ],
+       [
+        "3 Open plan change",
+        "Stays in the app",
+        "Not separately measured"
+       ],
+       [
+        "4 Review current bill",
+        "Current bill pinned at the top",
+        "Not measured: the bill amount was not recorded"
+       ],
+       [
+        "5 Compare and choose",
+        "New total and difference side by side",
+        "4 of 4 compared plans and explained their choice; \"new bill stated correctly\" was **not** measured"
+       ],
+       [
+        "6 Confirm or get help",
+        "Step count, review, Done; help keeps context",
+        "3 of 4 reached Done (one failure was a prototype limit); help reached a person for **0 of 4**"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "The v1 prototype did not trip up any of the four people we tested at Breakpoint 1. We did not run the same tasks on the current T-Life app, so we have no before-and-after comparison. Breakpoint 2 is only partly checked: the test shows people could compare and finish, but does not show they understood the new bill. The final help design is untested. Section 8 gives the full results."
+    },
+    {
+     "h3": "5.5 Current and redesigned journeys side by side",
+     "id": "5-5-current-and-redesigned-journeys-side-by-side"
+    },
+    {
+     "p": "Figures 2 and 4 use the same persona and the same six stages. Read together, they differ in these ways (the comparison is from our flow diagram, Figure 3, and the rows marked \"tested\" refer to the v1 test with our team):"
+    },
+    {
+     "table": {
+      "head": [
+       "Measure",
+       "Current T-Life",
+       "Redesign"
+      ],
+      "rows": [
+       [
+        "Taps from Home to plan options",
+        "2 to 3, by the Account tab or \"More\"",
+        "1 (tested: all four reached the start of the change flow unaided)"
+       ],
+       [
+        "Where comparison happens",
+        "A web-style page; the app tab bar is gone",
+        "Inside the app"
+       ],
+       [
+        "Price shown on each plan",
+        "The amount the bill goes up or down",
+        "New total and the difference"
+       ],
+       [
+        "Comparing plans",
+        "One card per view",
+        "Side by side with the current bill"
+       ],
+       [
+        "Progress",
+        "No step count",
+        "\"Step 1 of 4\" to \"Step 4 of 4\""
+       ],
+       [
+        "Keeping the current plan",
+        "No clear option seen (to verify)",
+        "\"Keep current plan\" on Compare and Review"
+       ],
+       [
+        "Names used",
+        "My Plan, Plan details, Change plan",
+        "\"Change plan\" everywhere; page name only partly settled"
+       ],
+       [
+        "Feeling (estimate)",
+        "Falls from the trigger to the end of the flow",
+        "Stays level, then rises at Done (a target, not a result)"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "The two maps are hypotheses about feeling, and the tap count, comparison and progress rows are facts about the screens. The redesign changes the screens at every stage, but we have checked only some of them with users."
+    }
+   ]
+  },
+  {
+   "id": "6-design-rationale-and-the-7-ux-principles",
+   "title": "6. Design Rationale and the 7 UX Principles",
+   "blocks": [
+    {
+     "h3": "6.1 Why the interface is designed this way",
+     "id": "6-1-why-the-interface-is-designed-this-way"
+    },
+    {
+     "p": "We organized the rationale around the course's five elements of user experience: strategy, scope, structure, skeleton and surface (Neal, 2026b)."
+    },
+    {
+     "list": [
+      "**Strategy (who and why).** The user is Jordan, a current customer who wants to change a plan and needs to know what it will cost. The business goal we assume is fewer failed plan changes and fewer support contacts. We have not measured either.",
+      "**Scope (what).** In scope: Home, the four-step change flow, failure and discard handling, and a help path. Out of scope: other tabs, billing, device upgrades, and anything that needs T-Mobile's systems. Benefits, Services and Shop appear only as context. We did not check whether the redesign is feasible inside T-Mobile's systems.",
+      "**Structure (how it works).** A short linear flow: Compare, Customize, Review, Done, with exits at every step (back and close controls, a discard confirmation and help, plus \"Keep current plan\" on Compare and Review). The flow replaces the web-style page so the customer never leaves the app.",
+      "**Skeleton (layout).** The plan card sits at the top of Home with Change plan beside Pay bill. Every flow screen has a step label and progress bar at the top, and the primary action at the bottom.",
+      "**Surface (look).** A dark native style in T-Mobile magenta, close to the current app so the redesign feels like part of it. Magenta marks the one primary action on each screen. Amber marks warnings, such as an overdue payment or a failed change."
+     ]
+    },
+    {
+     "h3": "6.2 The seven principles",
+     "id": "6-2-the-seven-principles"
+    },
+    {
+     "table": {
+      "head": [
+       "Principle",
+       "Design decision",
+       "Evidence behind it",
+       "Status"
+      ],
+      "rows": [
+       [
+        "**Useful**",
+        "The app answers the question customers ask before a change: \"what will I pay?\" The new total leads, with the difference beside it",
+        "Heuristic #12",
+        "Intended. v1 test did not record totals"
+       ],
+       [
+        "**Usable**",
+        "Four steps, a progress bar, one primary action per screen, the running total on Customize and a Review screen listing what the customer gains and loses",
+        "Heuristics #11, #16; 3 of 4 completed the v1 flow",
+        "Partly tested (v1)"
+       ],
+       [
+        "**Findable**",
+        "Plan, bill and Change plan on Home's first view. Offers sit below",
+        "Heuristic #1 (Major); 4 of 11 had trouble finding things; 4 of 4 found their plan in the v1 test",
+        "Tested on v1"
+       ],
+       [
+        "**Credible**",
+        "The error screen says \"Nothing has changed\" and keeps the customer's choices. Review states taxes, fees and the start date. Done shows the next bill",
+        "Survey: 2 of 11 unsure an action worked; support-loop posts",
+        "Designed. Error flow not tested"
+       ],
+       [
+        "**Desirable**",
+        "Calm, uncluttered screens. A dismissible offer instead of a full-screen ad. Few colors, each with one job",
+        "App-store reviews describing the app as full of ads; heuristic #4",
+        "Our judgment. Not measured"
+       ],
+       [
+        "**Accessible**",
+        "Prices and plan details (show key information). Large price type. Controls labeled with words and icons. Contrast and text size still need a check (see 7.7)",
+        "Heuristic #18 (contrast, on the current app); survey request for bigger text",
+        "**Gap.** No contrast check of our own screens yet"
+       ],
+       [
+        "**Valuable**",
+        "For customers: confidence about their bill. For T-Mobile: fewer abandoned changes and fewer support contacts",
+        "Hypothesis",
+        "Unmeasured"
+       ]
+      ]
+     }
+    },
+    {
+     "h3": "6.3 Trade-offs",
+     "id": "6-3-trade-offs"
+    },
+    {
+     "list": [
+      "**Offers versus tasks.** We moved the device offer below the plan card. The business loses some promotion space and the customer gains a clear start. The offer stays on Home and can be dismissed.",
+      "**A short carousel versus a full list.** In the v1 test, participants questioned the three-plan carousel: two asked how plans are chosen and one asked about filtering. The final screens add 55+ and Student filters, a View all list and multi-plan selection. We did not add a \"why these plans\" line, which remains open.",
+      "**AI first, then a person.** The help sheet opens with an AI assistant and offers \"Talk to a person\" and \"Request a call\" at once, so a customer who wants a person is not forced through a chatbot. The specialist receives the plan, step and issue. How long a real wait would be is a design assumption (\"about 2 min\" is sample copy).",
+      "**Naming.** We use \"Change plan\" for the action everywhere. The page is still \"My plan\" on Home and \"Plan details\" under Account, so one of the findings (#5) is only partly addressed."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "7-prototype-and-interface-design",
+   "title": "7. Prototype and Interface Design",
+   "blocks": [
+    {
+     "h3": "7.1 Tools and process",
+     "id": "7-1-tools-and-process"
+    },
+    {
+     "p": "We made the screens in Figma using Figma's AI agents and used Claude Code to build the prototype. The flow and journey diagrams are HTML pages. AI tools supported drafting and layout; the design decisions and the evidence behind them are the team's (the assignment allows AI use with our own words and cited sources)."
+    },
+    {
+     "p": "The prototype has two versions. We first drew concept wireframes with sample plans and prices (Plan A and Plan B, $140 to $165; Figure 3). **v1** is the first redesigned prototype, which we published as a live web prototype and tested with four people (Section 8). We kept a concept version of v1 with sample plans (8 plans) and a version with real T-Mobile plan details (12 plans listed). **v2** is the set of final screens, redrawn after that test and updated to T-Mobile's plan details."
+    },
+    {
+     "p": "Plan names and features follow T-Mobile's public plan pages (T-Mobile, n.d.-a, n.d.-b, n.d.-c), set for one person on one line. The screens use sample prices, and the Done screen is labeled \"Sample confirmation · University concept\"; they are not T-Mobile screens. **This project ends with the v2 screens; testing them with users is the next step (Section 9).**"
+    },
+    {
+     "h3": "7.2 Home",
+     "id": "7-2-home"
+    },
+    {
+     "img": "img/fig07.jpeg",
+     "alt": "Figure 5. Home states",
+     "caption": "Figure 5. Home states (final screens, v2): default, payment overdue, plan updated, no changes made."
+    },
+    {
+     "p": "Home opens on a plan card: plan name (T-Mix More), monthly price ($75.00), next payment date and AutoPay status, with **Change plan** as the magenta primary action beside **Pay bill**. Quick actions (Bill, Usage, My plan, More) come next and the offer comes last, with a close control. The overdue state adds an amber line, \"Payment overdue · $75.00 due,\" so the customer sees the problem on the first screen."
+    },
+    {
+     "p": "Home also confirms what happened after the flow. After a change, a \"Plan updated\" message appears and the card shows the new plan and price. If the customer leaves without changing anything, a \"No changes made\" message confirms it. Both messages answer the survey finding that some customers were unsure whether an action had worked."
+    },
+    {
+     "h3": "7.3 Plan information and browsing",
+     "id": "7-3-plan-information-and-browsing"
+    },
+    {
+     "p": "Under Account, Plan details leads with the plan name, a Change plan control and the line on the plan, followed by what is included. A plan sheet shows highlights and the Picks count, with a link, \"See what Picks get you.\""
+    },
+    {
+     "p": "**All plans** lists the plans with each price, marks the current one, and has All, 55+ and Student filters and checkboxes. (We still need to verify that every plan can be chosen and carried through to Customize.) The customer picks several plans and taps \"Show 5 selected plans.\" **Compare** puts the chosen plans side by side: monthly total, difference, premium data, hotspot, Picks, video and device promo. A \"Show my current plan\" checkbox lets the customer include or hide the current plan, which answers two v1 participants who wanted to hide it."
+    },
+    {
+     "img": "img/fig08.jpeg",
+     "alt": "Figure 6. Plan browsing",
+     "caption": "Figure 6. Plan browsing in v2: plan sheet, All plans with filters, and side-by-side comparison with the current plan shown."
+    },
+    {
+     "h3": "7.4 The four-step flow",
+     "id": "7-4-the-four-step-flow"
+    },
+    {
+     "img": "img/fig09.jpeg",
+     "alt": "Figure 7. The four-step flow",
+     "caption": "Figure 7. The four-step flow (v2): Compare, Customize, Review, Done."
+    },
+    {
+     "olist": [
+      "**Compare.** \"Step 1 of 4\" and a four-part progress bar. The current bill is pinned at the top (\"Your bill now: $75.00 / month,\" with data, hotspot and Picks). Plan cards show the new price, the difference (\"$20.00 more per month\") and key features. Below are **Choose selected plan** and, as a visible button, **Keep current plan**. A loading state (\"Finding plans... Your current plan will stay the same\") disables the choice until plans load.",
+      "**Customize.** Optional features with prices (a watch or tablet line for $5, data usage alerts at no cost), and a running total. Ticking the watch line moves the total from $95.00 to $100.00 and the difference from \"$20.00\" to \"$25.00 more than now.\" The device promotion shows \"Kept.\"",
+      "**Review.** Now ($75.00) and New ($95.00) side by side, the difference, **What you gain** (250 GB hotspot, up from 60 GB; 3 Picks, up from 2), **What you lose** (\"No features or discounts lost\"), a start date, taxes and fees, and a possible device connection charge. Actions are Confirm change, Back and Keep current plan.",
+      "**Done.** \"Your plan is changed,\" the next bill with its date and the change in price, what changed, and \"Device discount kept.\" Actions: Back to Home and Get help with this change."
+     ]
+    },
+    {
+     "h3": "7.5 Failure and discard",
+     "id": "7-5-failure-and-discard"
+    },
+    {
+     "img": "img/fig10.jpeg",
+     "alt": "Figure 8. Failure, discard and help",
+     "caption": "Figure 8. Failure, discard and help (v2): error, discard confirmation, AI assistant, specialist."
+    },
+    {
+     "p": "If a change fails, the error screen says, \"We couldn't complete your change. Nothing has changed.\" It repeats the current plan and bill, shows the chosen plan, says the choices are saved, and offers **Try again** and **Get help**, with the note, \"Support receives your plan and this step.\" If a customer leaves the flow, a **Discard changes?** sheet says the current plan has not changed and the selection will be cleared, with **Continue comparing** as the primary action. The current app's error and confirmation screens were not captured, so we could not assess error prevention or error recovery there (heuristics H5 and H9). The redesign makes these states explicit."
+    },
+    {
+     "h3": "7.6 Help",
+     "id": "7-6-help"
+    },
+    {
+     "p": "The Ask button on Home and the help icon on every flow screen open a sheet with an AI assistant and suggested problems, such as \"The price isn't what I expected.\" Below the chat, **Talk to a person** and **Request a call** are always visible. After the customer picks a person, a \"Shared with the specialist\" card lists the plan, price, step and issue. A specialist then joins and says they have read the chat, so the customer does not have to repeat it. The v1 test showed that help did not lead to a person for any participant; this is the redesign's answer, and it is untested."
+    },
+    {
+     "h3": "7.7 Accessibility",
+     "id": "7-7-accessibility"
+    },
+    {
+     "p": "We have not measured the contrast of our own screens. The only contrast figures we have are estimates for the current app. They are about 3.1:1 for some Home labels and 3.2:1 for \"Upgrade available.\" Both are below the 4.5:1 minimum for normal-size text in the Web Content Accessibility Guidelines (World Wide Web Consortium, 2026; heuristic #18)."
+    },
+    {
+     "p": "Our screens use white text on near-black and a bright magenta action, which should help, but the grey secondary text (for example, \"Next payment\") should be checked. A survey respondent also asked for bigger text. Next steps:"
+    },
+    {
+     "list": [
+      "Measure contrast on every screen.",
+      "Test with the system text size raised.",
+      "Confirm that icons carry text labels (they do on the tab bar and quick actions)."
+     ]
+    },
+    {
+     "h3": "7.8 Visual documentation",
+     "id": "7-8-visual-documentation"
+    },
+    {
+     "p": "The figures above come from the exported final screens. Appendix E lists every screen by name."
+    }
+   ]
+  },
+  {
+   "id": "try-the-prototype",
+   "title": "Try the Prototype",
+   "wide": true,
+   "blocks": [
+    {
+     "p": "**The final screens (v2) have not been tested with users.** The prototype below is the final v2 build. The tasks beside it are the five tasks from the v1 usability test (Section 8.2)."
+    },
+    {
+     "prototype": {
+      "url": "https://chosj201198-oss.github.io/plan-change-prototype/phone.html",
+      "mode": "live",
+      "poster": "",
+      "tasks": [
+       {
+        "task": "Open the app. Find out which plan you're on and what it includes.",
+        "hint": "Findability on Home"
+       },
+       {
+        "task": "You want a cheaper or different plan. Show me where you'd start.",
+        "hint": "Plan-change entry point"
+       },
+       {
+        "task": "Pick between two plans. Tell me what you'd pay per month for your lines and why.",
+        "hint": "Understanding of price"
+       },
+       {
+        "task": "Go ahead and make the change. Tell me how you'd know it worked.",
+        "hint": "Completing and confirming"
+       },
+       {
+        "task": "Imagine you hit a problem and can't continue. Get help.",
+        "hint": "Support loop and handoff"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "8-usability-testing-and-evaluation",
+   "title": "8. Usability Testing and Evaluation",
+   "blocks": [
+    {
+     "p": "We used two methods: an expert inspection of the current app (heuristic evaluation) and a small usability test of our first prototype (v1). The final screens (v2) have not been tested."
+    },
+    {
+     "h3": "8.1 Heuristic evaluation of the current app",
+     "id": "8-1-heuristic-evaluation-of-the-current-app"
+    },
+    {
+     "p": "We applied Nielsen's ten usability heuristics (Nielsen, 1994) to seven screenshots on the plan-change path. Findings were rated on a four-level severity scale (catastrophic, major, minor, cosmetic) that weighs how many users are likely affected, the impact and the persistence. We logged **18 findings: 0 catastrophic, 3 major, 11 minor and 4 cosmetic** (Appendix A). The three major findings are the ones that shaped the design:"
+    },
+    {
+     "olist": [
+      "**No plan entry on Home's first view (#1).** Visible shortcuts are Bill, Usage, My Stuff and ScamShield.",
+      "**Abrupt switch to a web-style page (#11).** The dark app turns white and the tab bar disappears.",
+      "**The large price is the change, not the new bill (#12).** \"↑ $104.05/mo\" is the increase; the new total is not on the card."
+     ]
+    },
+    {
+     "img": "img/fig11.png",
+     "alt": "Chart 3. Heuristic findings by heuristic",
+     "caption": "Chart 3. The 18 findings by heuristic (full table in Appendix A)."
+    },
+    {
+     "p": "The annotated screenshots for all 18 findings are in Appendix A (Figures A1 to A3), with numbers that match the table."
+    },
+    {
+     "p": "**Limits.** This was a single-pass draft prepared with AI assistance from static screenshots, so it is not user testing. The screens came from two accounts, and the customize, review, confirmation and error screens were not captured. Because of that, error prevention (H5) and error recovery (H9) could not be assessed, and help (H10) was not assessed because the info icons and \"Ask\" button were not opened. The severity ratings have not yet been checked by a second rater."
+    },
+    {
+     "h3": "8.2 Usability test of the v1 prototype",
+     "id": "8-2-usability-test-of-the-v1-prototype"
+    },
+    {
+     "p": "**Setup.** The screens we tested are in Appendix F. Four participants (P1 to P4) did the test. **All four were members of our own team**, and one of us is a T-Mobile customer. Each did five tasks on the v1 prototype, which is not the real T-Life app."
+    },
+    {
+     "p": "The test ran as follows:"
+    },
+    {
+     "list": [
+      "The prototype was a published link that participants opened in the browser on a mobile device.",
+      "Tasks were read aloud in the same wording.",
+      "No real plan change was submitted.",
+      "T-Life menu names were not used in the task wording.",
+      "Sign-in was not a task.",
+      "Outcomes were coded Unaided, Hint or Failed.",
+      "Participants also gave ease ratings from 1 to 5 (recorded for three of the four)."
+     ]
+    },
+    {
+     "p": "Because the participants designed the prototype or know it well, their results are likely to be more favorable than those of real customers. They should be read as a pilot check on the tasks and the prototype."
+    },
+    {
+     "table": {
+      "head": [
+       "#",
+       "Task",
+       "Tests"
+      ],
+      "rows": [
+       [
+        "1",
+        "Open the app. Find out which plan you're on and what it includes.",
+        "Findability on Home"
+       ],
+       [
+        "2",
+        "You want a cheaper or different plan. Show me where you'd start.",
+        "Plan-change entry point"
+       ],
+       [
+        "3",
+        "Pick between two plans. Tell me what you'd pay per month for your lines and why.",
+        "Understanding of price"
+       ],
+       [
+        "4",
+        "Go ahead and make the change. Tell me how you'd know it worked.",
+        "Completing and confirming"
+       ],
+       [
+        "5",
+        "Imagine you hit a problem and can't continue. Get help.",
+        "Support loop and handoff"
+       ]
+      ]
+     }
+    },
+    {
+     "h3": "8.3 Results",
+     "id": "8-3-results"
+    },
+    {
+     "table": {
+      "head": [
+       "Task",
+       "Unaided (as coded)",
+       "Failed",
+       "Average ease (1 to 5)"
+      ],
+      "rows": [
+       [
+        "1 Find your plan",
+        "4 of 4",
+        "0",
+        "5.0"
+       ],
+       [
+        "2 Where to start",
+        "4 of 4",
+        "0",
+        "4.5"
+       ],
+       [
+        "3 Pick between two plans",
+        "4 of 4",
+        "0",
+        "4.5"
+       ],
+       [
+        "4 Make the change",
+        "3 of 4",
+        "1 (P1)",
+        "3.0"
+       ],
+       [
+        "5 Get help",
+        "4 of 4",
+        "0",
+        "4.5"
+       ],
+       [
+        "**All**",
+        "**19 of 20**",
+        "**1**",
+        "**4.4**"
+       ]
+      ]
+     }
+    },
+    {
+     "img": "img/fig12.png",
+     "alt": "Chart 4. v1 test attempts by success rule",
+     "caption": "Chart 4. The v1 test by each task's own success rule (same data as the table above and the split below)."
+    },
+    {
+     "p": "Ease averages come from the 11 ratings we have (three participants; P2 gave one rating and P3 none). Our team notes show 4.3 from 10 ratings, so treat the average as approximate."
+    },
+    {
+     "p": "**These counts overstate success.** \"Unaided\" means no help was needed, not that the task's own success rule was met. Applying each task's rule:"
+    },
+    {
+     "list": [
+      "**10 of 20** attempts met their rule (all of Tasks 1 and 2, and P2 and P4 on Task 4).",
+      "**5 of 20** cannot be verified. For Task 3, the correct monthly total was not written down for any participant, although all four compared plans and explained their choice. For Task 4, P3's record shows the path to Done but not that they said what changed.",
+      "**5 of 20** did not meet their rule: P1 on Task 4, and all four participants on Task 5."
+     ]
+    },
+    {
+     "p": "**Task 4.** P1 could not finish because the prototype let them select only 3 of 13 plans, a limit of how the prototype was built that tells us little about the design. The carousel showed 3 plans by default, and the rest could be compared but not chosen."
+    },
+    {
+     "p": "**Task 5.** All four found the Get help button at once, but none reached a person. P2 asked, \"Could I get a human agent?\" P4 wrote that there was \"no live chat or option to reach an agent if I'm actually stuck.\" P3 pointed out that Help appeared only on the last screen."
+    },
+    {
+     "p": "**What worked.** All four found their plan and Change plan on Home straight away (\"Change Plan button on Home Screen is direct,\" P2). Three praised the comparison (\"Comparing side by side makes the monthly price difference... clear,\" P4), and two verified success from the Done screen."
+    },
+    {
+     "p": "**Other findings.** Two participants wanted to hide the current plan in the comparison table, and two asked how the three plans were chosen."
+    },
+    {
+     "h3": "8.4 What we changed in v2",
+     "id": "8-4-what-we-changed-in-v2"
+    },
+    {
+     "table": {
+      "head": [
+       "What the test showed",
+       "v2 change",
+       "Status"
+      ],
+      "rows": [
+       [
+        "Help did not reach a person (3 of 3 who commented)",
+        "Help icon on every step; AI assistant, then \"Talk to a person\" and \"Request a call\"; specialist sees plan, step and issue",
+        "Designed, not retested"
+       ],
+       [
+        "Comparison forced the current plan (2 of 4)",
+        "\"Show my current plan\" checkbox",
+        "Designed, not retested"
+       ],
+       [
+        "Only three plans, and why these (2 of 4)",
+        "55+ and Student filters, View all, longer carousel",
+        "Designed. **Still open:** a \"why these plans\" line"
+       ],
+       [
+        "Only 3 of 13 plans selectable (P1)",
+        "All plans list with multi-select",
+        "Designed. **To verify:** every plan can be chosen and carried to Customize"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Other differences between v1 and v2, such as real plan names and prices (T-Mix More at $75, Loaded at $95), are listed separately in our notes, which do not say why they were made."
+    },
+    {
+     "img": "img/fig13.jpeg",
+     "alt": "Figure 9. v1 and v2 before and after",
+     "caption": "Figure 9. Before and after for two test findings. Left: v1 comparison table (always includes the current plan) and v1 help sheet (static text, no way to reach a person). Right: v2 comparison with a \"Show my current plan\" checkbox, and v2 help with a specialist who receives the plan, step and issue."
+    },
+    {
+     "p": "P1's note (\"Could only select 3 out of 13 plans\") refers to this. The carousel showed 3 plans by default. The other 9 plans (12 plus the current plan, in the real-plan version) could be compared but not selected. The concept version we kept has 8 sample plans."
+    },
+    {
+     "h3": "8.5 Limits",
+     "id": "8-5-limits"
+    },
+    {
+     "list": [
+      "**All four participants were members of our own team, and only one is a T-Mobile customer.** They tested on their own mobile browsers, and they know the design, so the results are likely to be too favorable. The test needs to be repeated with independent customers, and the results do not generalize to all T-Life customers.",
+      "No timing and no System Usability Scale (SUS) were collected, and P2 and P3 gave few or no ease ratings.",
+      "The bill totals in Task 3 were not recorded, so we have not measured whether customers can state the new bill. This is the question behind Breakpoint 2.",
+      "We did not run the tasks on the current app, so there is no before-and-after comparison.",
+      "v2, including the new help path, is the next round to test."
+     ]
+    },
+    {
+     "h3": "8.6 How we iterated, and why we tested ourselves",
+     "id": "8-6-how-we-iterated-and-why-we-tested-ourselves"
+    },
+    {
+     "p": "We had limited time and few available people, so we ran the v1 test with our own four team members. That let us test early and fix problems before the deadline, but it also means the results cannot stand in for independent customers (Section 8.5). The loop we followed was:"
+    },
+    {
+     "olist": [
+      "**Build v1** and publish it as a live prototype.",
+      "**Test** it on five tasks, logging outcome, quotes and ease for each participant.",
+      "**Find the patterns** (help did not reach a person; the comparison forced the current plan; only three plans showed; one plan selection was blocked).",
+      "**Redesign** the screens into v2 and update the plan details to match T-Mobile's public pages.",
+      "Record what comes next: a test of v2 and two open items (a \"why these plans\" line, and checking that every plan can be chosen)."
+     ]
+    },
+    {
+     "p": "The next round should use independent customers so that the feedback does not come from the people who built the design."
+    }
+   ]
+  },
+  {
+   "id": "9-conclusion-limitations-and-next-steps",
+   "title": "9. Conclusion, Limitations and Next Steps",
+   "blocks": [
+    {
+     "p": "**What we found.** Customers who try to change a plan in T-Life run into two problems: finding the start and understanding the choice. The first has the stronger evidence (survey, our screenshots and the heuristic evaluation agree). The second rests mainly on inspection, since the survey did not ask about it and our test did not record the new bill."
+    },
+    {
+     "p": "**What we built.** A redesign that puts plan, bill and Change plan on Home and replaces the web-style page with four in-app steps that lead with the new total. It adds explicit failure, discard and help states, and each decision traces to a finding in Sections 3 and 4."
+    },
+    {
+     "p": "**What the evidence supports.** In the v1 test with our own team, four of four participants found their plan and Change plan on Home without help. Three of four reached the Done screen (the fourth was blocked by a prototype limit). That supports the findability decision. It does not show that customers can state their new bill, and it showed that help did not reach a person. The v2 screens answer that with a person-first help path and several other changes, but they are untested."
+    },
+    {
+     "p": "**Limitations.**"
+    },
+    {
+     "list": [
+      "Small samples: 11 survey respondents, 2 interviews, 4 test participants. **The four test participants were our own team members**, so the test is a pilot check and not independent evidence.",
+      "No baseline: we did not run the tasks on the current app.",
+      "Testing v2 is left for the next step, and the heuristic evaluation is a single-pass, AI-assisted draft with no second rater.",
+      "We did not check that the design is feasible inside T-Mobile's systems.",
+      "Emotion lines on the journey maps are estimates and targets."
+     ]
+    },
+    {
+     "p": "**Lessons learned.** Three lessons came out of the project, and they come from the team's own reflections."
+    },
+    {
+     "olist": [
+      "**The business goal and the customer goal can pull apart, and the design process and roadmap show where.** T-Life is one app for paying, shopping, rewards and account changes, so every screen competes for the same space. The business has reasons to promote offers on Home. The customer who arrived to change a plan wants the plan and bill first. Moving the offer below the plan card gave the customer a clear start and cost the business some promotion space (Section 6.3). We learned to name which goal each decision serves, and to decide what to cut or defer when they conflict.",
+      "**The screens were the smaller part of the work.** Before any screen was drawn, we had to find the problem, gather evidence, map the journey and agree on names. After the screens, we had to think about failure, discard and help states, test the work, and write down what we had not tested. Some of us came in thinking of design as the screen layout, and the project showed us that the research, the flow and the testing are most of the work.",
+      "**Tools let a small team test a product quickly.** Figma with its AI agents and Claude Code let us build a prototype we could publish as a link and put in front of participants within the project's time. They also made it easy to produce a convincing prototype that has not been checked with real customers, so the tools sped up building but did not replace testing."
+     ]
+    },
+    {
+     "p": "**Next steps.**"
+    },
+    {
+     "olist": [
+      "Retest v2 with five or more independent people, mostly T-Mobile customers, adding timing, a System Usability Scale and the recorded total for each pricing task.",
+      "Add a \"why these plans\" line to the plan carousel.",
+      "Check that every plan in All plans can be selected and carried through to Customize.",
+      "Confirm that the live prototype matches the v2 screens.",
+      "Measure the contrast of our screens and test with larger system text.",
+      "Have a second rater score the heuristic findings.",
+      "Settle the page name (\"My plan\" on Home, \"Plan details\" under Account).",
+      "Check feasibility with the systems that produce plans and prices."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "10-references-and-tools",
+   "title": "10. References and Tools",
+   "blocks": [
+    {
+     "p": "Android Central. (n.d.). The old T-Mobile app is officially gone for good: Time to download T-Life. [androidcentral.com](https://androidcentral.com/apps-software/the-old-t-mobile-app-is-officially-gone-for-good-time-to-download-t-life)"
+    },
+    {
+     "p": "Droid Life. (2024, January 25). T-Mobile Tuesdays app officially switches to T-Life. [droid-life.com](https://www.droid-life.com/2024/01/25/t-mobile-tuesdays-app-officially-switches-to-t-life/)"
+    },
+    {
+     "p": "Google Play. (2026). *T-Life: Ratings and reviews* [Screenshots of reviews by Ramiro (November 1), drunken opossum (June 4), O RGLLC (September 10), DeboraAnn Cephers (November 1) and Calvin L (September 12)]. Retrieved November 2026, from [Google Play](https://play.google.com/store/apps/details?id=com.tmobile.tuesdays)"
+    },
+    {
+     "p": "Grush, A. (2025, November 16). Nearly two years out, is T-Life finally any good or is it still a mess? *Android Authority*. [androidauthority.com](https://www.androidauthority.com/t-life-any-good-3612891/)"
+    },
+    {
+     "p": "Ijaz, E. (2025, June 10). T-Mobile's T-Life app faces ongoing criticism despite major updates, as users slam missing features, poor functionality, and frustrating limitations across Reddit. *Wccftech*. [wccftech.com](https://wccftech.com/t-mobiles-t-life-app-faces-ongoing-criticism-despite-major-updates-as-users-slam-missing-features-poor-functionality-and-frustrating-limitations-across-reddit/)"
+    },
+    {
+     "p": "Neal, A. (2026a). *Understanding users: Understanding people* [Lecture slides]. MIS 6396, Fall 2026."
+    },
+    {
+     "p": "Neal, A. (2026b). *What is user experience (UX) design and why it matters* [Lecture slides]. MIS 6396, Fall 2026."
+    },
+    {
+     "p": "Nielsen, J. (1994, April 24). *10 usability heuristics for user interface design*. Nielsen Norman Group. [nngroup.com](https://www.nngroup.com/articles/ten-usability-heuristics/)"
+    },
+    {
+     "p": "Reddit user. (n.d.-a). Can someone clarify the point of TLife's nonsense [Online forum post]. r/tmobile. [Thread](https://www.reddit.com/r/tmobile/comments/1wz4ov0/can_someone_clarify_the_point_of_tlifes_nonsense/)"
+    },
+    {
+     "p": "Reddit user. (n.d.-b). Can't do anything with my account [Online forum post]. r/tmobile. [Thread](https://www.reddit.com/r/tmobile/comments/1x4884k/cant_do_anything_with_my_account/)"
+    },
+    {
+     "p": "Reddit user. (n.d.-c). Confused about plans [Online forum post]. r/tmobile. [Thread](https://www.reddit.com/r/tmobile/comments/1wtjs3l/confused_about_plans/)"
+    },
+    {
+     "p": "Reddit user. (n.d.-d). Genuinely my biggest complaint [Online forum post]. r/tmobile. [Thread](https://www.reddit.com/r/tmobile/comments/1xko16c/genuinely_my_biggest_complaint/)"
+    },
+    {
+     "p": "Reddit user. (n.d.-e). Has this been happening to anyone else on TLife [Online forum post]. r/tmobile. [Thread](https://www.reddit.com/r/tmobile/comments/1vt9etx/has_this_been_happening_to_anyone_else_on_tlife/)"
+    },
+    {
+     "p": "Reddit user. (n.d.-f). Rant: TLife mobile app is a huge disappointment [Online forum post and comments]. r/tmobile. [Thread](https://www.reddit.com/r/tmobile/comments/1hfytqc/rant_tlife_mobile_app_is_a_huge_disappointment/)"
+    },
+    {
+     "p": "Reddit user. (n.d.-g). T-Life app is trash [Online forum post]. r/tmobile. [Thread](https://www.reddit.com/r/tmobile/comments/1nowiub/t_life_app_is_trash/)"
+    },
+    {
+     "p": "Reddit user. (n.d.-h). TLife app problems [Online forum post]. r/T_mobile_. [Thread](https://www.reddit.com/r/T_mobile_/comments/1vi5xgd/tlife_app_problems/)"
+    },
+    {
+     "p": "Reddit user. (n.d.-i). TLife is such an awful buggy app [Online forum post]. r/tmobile. [Thread](https://www.reddit.com/r/tmobile/comments/1kmjoi4/tlife_is_such_an_awful_buggy_app/)"
+    },
+    {
+     "p": "T-Mobile. (n.d.-a). *Cell phone plans*. [t-mobile.com](https://www.t-mobile.com/cell-phone-plans)"
+    },
+    {
+     "p": "T-Mobile. (n.d.-b). *Unlimited 55+ senior discount plans*. [t-mobile.com](https://www.t-mobile.com/cell-phone-plans/unlimited-55-senior-discount-plans)"
+    },
+    {
+     "p": "T-Mobile. (n.d.-c). *Student discounts and plans*. [t-mobile.com](https://www.t-mobile.com/cell-phone-plans/student-discounts)"
+    },
+    {
+     "p": "World Wide Web Consortium. (2026, November 16). *Understanding SC 1.4.3: Contrast (minimum) (Level AA)*. [w3.org](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)"
+    },
+    {
+     "p": "**Our own data (unpublished).** T-Life customer survey (2026, October 29 to November 4), Google Form, 13 responses, 11 from current users. T-Life usability test (v1), four participants, five tasks (2026). Team observations and screenshots of the T-Life Home, Account and plan-change screens (2026). Team notes on app-store reviews (2026)."
+    },
+    {
+     "p": "**Tools.** Figma with its AI agents (screen design); Claude Code (prototype); HTML (flow, journey and heuristic-evaluation diagrams); Google Forms (survey); a spreadsheet (test log and survey export)."
+    }
+   ]
+  },
+  {
+   "id": "appendices",
+   "title": "Appendices",
+   "blocks": [
+    {
+     "h3": "Appendix A. Heuristic evaluation findings (18)",
+     "id": "appendix-a-heuristic-evaluation-findings-18"
+    },
+    {
+     "p": "Severity scale: 4 catastrophic, 3 major, 2 minor, 1 cosmetic. Findings 1 to 5 and 18 are on Home and Shortcuts; 6 to 10 on Account and Plan details; 11 to 17 on the plan-change screens."
+    },
+    {
+     "table": {
+      "head": [
+       "#",
+       "Finding",
+       "Heuristic",
+       "Severity"
+      ],
+      "rows": [
+       [
+        "1",
+        "No plan entry on Home's first view",
+        "H6 Recognition rather than recall",
+        "3 Major"
+       ],
+       [
+        "2",
+        "Account status is not visible (no plan name, balance or due date)",
+        "H1 Visibility of system status",
+        "2 Minor"
+       ],
+       [
+        "3",
+        "The route to \"More\" is off-screen",
+        "H6",
+        "2 Minor"
+       ],
+       [
+        "4",
+        "A device promo dominates the content",
+        "H8 Aesthetic and minimalist design",
+        "2 Minor"
+       ],
+       [
+        "5",
+        "One destination, different names (My Plan, Plan details)",
+        "H4 Consistency and standards",
+        "2 Minor"
+       ],
+       [
+        "6",
+        "Mixed capitalization (\"Add Products\")",
+        "H4",
+        "1 Cosmetic"
+       ],
+       [
+        "7",
+        "Content shows through the tab bar",
+        "H8",
+        "1 Cosmetic"
+       ],
+       [
+        "8",
+        "No plan price on Plan details",
+        "H6",
+        "2 Minor"
+       ],
+       [
+        "9",
+        "Line card pushes features down",
+        "H8",
+        "2 Minor"
+       ],
+       [
+        "10",
+        "Grammar error (\"1 lines on this plan\")",
+        "H2 Match with the real world",
+        "1 Cosmetic"
+       ],
+       [
+        "11",
+        "Abrupt switch to a web-style page",
+        "H4",
+        "3 Major"
+       ],
+       [
+        "12",
+        "Large price is the change, not the new bill",
+        "H6",
+        "3 Major"
+       ],
+       [
+        "13",
+        "Plans are hard to compare (one card per view)",
+        "H6",
+        "2 Minor"
+       ],
+       [
+        "14",
+        "\"Picks\" is used before it is explained",
+        "H2",
+        "2 Minor"
+       ],
+       [
+        "15",
+        "System codes and raw account text in plan names",
+        "H2",
+        "2 Minor"
+       ],
+       [
+        "16",
+        "No progress indicator",
+        "H1",
+        "2 Minor"
+       ],
+       [
+        "17",
+        "Keeping the current plan is not obvious (to verify)",
+        "H3 User control and freedom",
+        "1 Cosmetic"
+       ],
+       [
+        "18",
+        "Low text contrast on some labels (estimated 3.1 to 4.1:1)",
+        "Accessibility check",
+        "2 Minor"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "**Annotated screenshots.** Each number on a screenshot matches a finding in the table above. Personal details in the screenshots are blurred. The screens are our own captures of the current T-Life app, and the severity ratings and notes are from our heuristic evaluation."
+    },
+    {
+     "img": "img/fig14.jpeg",
+     "alt": "Figure A1. Home and Shortcuts",
+     "caption": "Figure A1. Home and Shortcuts, with findings 1 to 5 and 18."
+    },
+    {
+     "img": "img/fig15.jpeg",
+     "alt": "Figure A2. Account and Plan details",
+     "caption": "Figure A2. Account and Plan details, with findings 6 to 10."
+    },
+    {
+     "img": "img/fig16.jpeg",
+     "alt": "Figure A3. Plan-change screens",
+     "caption": "Figure A3. The plan-change screens, with findings 11 to 17."
+    },
+    {
+     "h3": "Appendix B. Survey summary (anonymized)",
+     "id": "appendix-b-survey-summary-anonymized"
+    },
+    {
+     "p": "Collected October 29 to November 4, 2026. 14 rows exported; one non-customer response outside the window removed (13 responses), then two \"never used\" responses removed (11 current users). One advertisement inside a response and all contact details are excluded."
+    },
+    {
+     "table": {
+      "head": [
+       "Question",
+       "Result (n = 11)"
+      ],
+      "rows": [
+       [
+        "Finished what they wanted",
+        "5 completely in the app; 3 partly in the app; 1 needed another channel; 2 did not finish"
+       ],
+       [
+        "Ease",
+        "6 very easy; 2 somewhat easy; 2 somewhat difficult; 1 \"literally impossible\""
+       ],
+       [
+        "Difficulty: finding the feature or information",
+        "4"
+       ],
+       [
+        "Difficulty: slow loading, errors or blank screens",
+        "2"
+       ],
+       [
+        "Difficulty: not knowing whether the action completed",
+        "2"
+       ],
+       [
+        "Difficulty: signing in or verifying identity",
+        "2"
+       ],
+       [
+        "Difficulty: understanding the information shown",
+        "1"
+       ],
+       [
+        "Difficulty: getting useful help",
+        "1"
+       ],
+       [
+        "Main reason: change my plan, add-ons or account settings",
+        "3 (2 did not finish)"
+       ]
+      ]
+     }
+    },
+    {
+     "h3": "Appendix C. Usability task guide and outcome codes",
+     "id": "appendix-c-usability-task-guide-and-outcome-codes"
+    },
+    {
+     "p": "Tasks 1 to 5 are listed in Section 8.2. Outcome codes: **Unaided** (finished with no help), **Hint** (needed a prompt), **Failed** (gave up or could not finish). Rules: no real plan change was submitted; T-Life menu names were not used when reading tasks; sign-in was not a task. Task success rules:"
+    },
+    {
+     "olist": [
+      "Reaches plan details unaided.",
+      "Reaches the start of the change flow.",
+      "Correct monthly total, explained in own words.",
+      "Reaches review or confirm and can say what changed.",
+      "Reaches a person or a clear next step in under three minutes."
+     ]
+    },
+    {
+     "h3": "Appendix D. Evidence tags used on the journey maps",
+     "id": "appendix-d-evidence-tags-used-on-the-journey-maps"
+    },
+    {
+     "p": "S survey (11 users); R Reddit; T team observation; I interview session; E our heuristic review; H hypothesis. The triangulation table is in Section 3.3."
+    },
+    {
+     "h3": "Appendix E. Final screens (v2)",
+     "id": "appendix-e-final-screens-v2"
+    },
+    {
+     "p": "The 34 exported screens of the final design:"
+    },
+    {
+     "list": [
+      "Account",
+      "Account · Plan details",
+      "All plans · Compare select",
+      "All plans · Student filter",
+      "All plans · View all",
+      "All plans · View all (from View more)",
+      "Ask · Bottom sheet",
+      "Benefits",
+      "C1 · Compare",
+      "C1 · Compare · 55+ filter",
+      "C1 · Loading",
+      "C1 · View more card",
+      "C2 · Customize",
+      "C2 · Customize · Add-on on",
+      "C3 · Error",
+      "C3 · Review",
+      "C4 · Done",
+      "Compare · Side-by-side",
+      "Compare · Side-by-side · Current plan shown",
+      "Details · Bottom sheet",
+      "Details · See all",
+      "Details · See all · Plan basics open",
+      "Discard · Bottom sheet",
+      "Help · AI answer",
+      "Help · AI assistant",
+      "Help · Connecting",
+      "Help · Specialist",
+      "Home · Default",
+      "Home · No changes made",
+      "Home · Offer dismissed",
+      "Home · Payment overdue",
+      "Home · Plan updated",
+      "Services",
+      "Shop"
+     ]
+    },
+    {
+     "img": "img/fig17.jpeg",
+     "alt": "Final screens E1 to E18",
+     "caption": "Figure E1. Final screens E1 to E18, in the order of the list above."
+    },
+    {
+     "img": "img/fig18.jpeg",
+     "alt": "Final screens E19 to E34",
+     "caption": "Figure E2. Final screens E19 to E34, in the order of the list above."
+    },
+    {
+     "h3": "Appendix F. v1 prototype screens (tested)",
+     "id": "appendix-f-v1-prototype-screens-tested"
+    },
+    {
+     "p": "These are the screens from the first prototype that our four team members tested. v1 existed in a concept version (Plan A and Plan B, $140 to $165) and a real-plan version (T-Mix plans, $75 to $95). The screens are our own screenshots of the live prototype."
+    },
+    {
+     "img": "img/fig19.jpeg",
+     "alt": "Figure F1. v1 prototype screens",
+     "caption": "Figure F1. v1 screens: compare (concept and real-plan versions), All plans selection, comparison table, Customize, Review, Done, and the help sheet on the Done screen. Compare to the final v2 screens in Appendix E and Figures 5 to 8."
+    }
+   ]
+  }
+ ]
+}
+</script>
+<script>
+{
+const R = JSON.parse(document.getElementById('report').textContent);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*\s][^*]*?)\*(?!\*)/g, '$1<i>$2</i>').replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>').replace(/\[TODO:[^\]]*\]/g, m => `<span class="todo">${m}</span>`);
+const pct = (n, t) => Math.round(n / t * 100);
+let store = null; try { store = window.localStorage; } catch (e) {}
+
+const block = (b, sid, bi) => {
+  if (b.img) return `<figure class="fig"><a href="${esc(b.img)}" target="_blank"><img src="${esc(b.img)}" alt="${esc(b.alt)}" loading="lazy"></a><figcaption>${md(b.caption || '')}</figcaption></figure>`;
+  if (b.p != null) return `<p>${md(b.p)}</p>`;
+  if (b.cols) return `<div class="cols">${b.cols.map(p => `<p>${md(p)}</p>`).join('')}</div>`;
+  if (b.h3) return `<h3 id="${esc(b.id || '')}">${md(b.h3)}</h3>`;
+  if (b.list) return `<ul>${b.list.map(i => `<li>${md(i)}</li>`).join('')}</ul>`;
+  if (b.olist) return `<ol>${b.olist.map(i => `<li>${md(i)}</li>`).join('')}</ol>`;
+  if (b.refs) return `<ol class="refs">${b.refs.map(i => `<li>${md(i)}</li>`).join('')}</ol>`;
+  if (b.callout) return `<div class="callout"><h4>${md(b.callout.title)}</h4><ol>${b.callout.items.map(i => `<li>${md(i)}</li>`).join('')}</ol></div>`;
+  if (b.quotes) return `<div class="callout"><h4>Quotes from interviews</h4>${b.quotes.map(q => `<blockquote>“${md(q.text)}” — ${md(q.who)}</blockquote>`).join('')}</div>`;
+  if (b.table) {
+    const t = b.table, f = t.filter;
+    const vals = f == null ? [] : [...new Set(t.rows.map(r => r[f]))];
+    const chips = f == null ? '' : `<div class="chips" role="group" aria-label="Filter by ${esc(t.head[f])}" data-t="${sid}-${bi}">` +
+      ['All', ...vals].map((v, i) => `<button type="button" data-v="${i ? esc(v) : ''}" aria-pressed="${!i}">${esc(v)}</button>`).join('') + '</div>';
+    return chips + `<div class="scroll"><table class="stack" id="${sid}-${bi}"><thead><tr>${t.head.map(h => `<th>${md(h)}</th>`).join('')}</tr></thead><tbody>` +
+      t.rows.map(r => `<tr data-f="${f == null ? '' : esc(r[f])}">${r.map((c, i) => `<td data-l="${esc(t.head[i])}">${md(c)}</td>`).join('')}</tr>`).join('') + '</tbody></table></div>';
+  }
+  if (b.chart) {
+    const c = b.chart, total = c.rows.reduce((s, r) => s + r.n, 0), peak = Math.max(...c.rows.map(r => r.n));
+    return `<figure><p class="chart-t">${md(c.title)}</p><p class="chart-s">${md(c.sub || '')}</p><div class="bars" role="list">` +
+      c.rows.map(r => `<div class="l" role="listitem">${esc(r.label)}</div><div class="t"><div class="b${r.n === peak ? ' hi' : ''}" style="width:${r.n / peak * 85}%" title="${esc(r.label)}: ${r.n} of ${total}"></div><span class="v">${r.n} (${pct(r.n, total)}%)</span></div>`).join('') +
+      `</div><figcaption>${md(c.caption || '')}</figcaption></figure>`;
+  }
+  if (b.prototype) {
+    const p = b.prototype, live = p.mode === 'live';
+    const view = live ? `<iframe src="${esc(p.url)}" title="Interactive prototype" loading="lazy" allow="fullscreen"></iframe>`
+      : p.poster ? `<img src="${esc(p.poster)}" alt="Prototype screen">`
+      : `<div class="ph">Open the prototype to try it in a new tab.</div>`;
+    return `<div class="proto"><div><div class="frame">${view}</div><a class="open" href="${esc(p.url)}" target="_blank" rel="noopener">Open prototype${live ? ' full screen' : ''}</a></div>` +
+      `<div><h3>Try these tasks</h3><ul class="tasks">${(p.tasks || []).map((t, i) => `<li><label><input type="checkbox" data-k="task-${i}"><span>${md(t.task)}<small>${md(t.hint || '')}</small></span></label></li>`).join('')}</ul></div></div>`;
+  }
+  return '';
+};
+
+document.title = R.title;
+document.getElementById('cover').innerHTML = `<h1>${md(R.title)}</h1><p class="sub">${md(R.subtitle || '')}</p><div class="by">${(R.byline || []).map(md).join('<br>')}</div>`;
+document.getElementById('nav').innerHTML = R.sections.map(s => `<a href="#${esc(s.id)}">${esc(s.title)}</a>`).join('');
+document.getElementById('main').innerHTML = R.sections.map(s =>
+  `<section id="${esc(s.id)}"${s.wide ? ' class="wide"' : ''}><h2>${md(s.title)}</h2>${s.blocks.map((b, i) => block(b, s.id, i)).join('')}</section>`).join('');
+
+// codebook filter
+document.querySelectorAll('.chips').forEach(g => g.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  document.querySelectorAll(`#${CSS.escape(g.dataset.t)} tbody tr`).forEach(r => r.classList.toggle('hide', !!b.dataset.v && r.dataset.f !== b.dataset.v));
+}));
+// task checklist, remembered in this browser only
+document.querySelectorAll('.tasks input').forEach(i => {
+  try { i.checked = store?.getItem('rr-' + R.title + '-' + i.dataset.k) === '1'; } catch (e) {}
+  i.addEventListener('change', () => { try { store?.setItem('rr-' + R.title + '-' + i.dataset.k, i.checked ? '1' : '0'); } catch (e) {} });
+});
+// highlight the section in view
+const links = [...document.querySelectorAll('nav a')];
+const spy = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.hash === '#' + e.target.id)); }), {rootMargin: '-30% 0px -60% 0px'});
+document.querySelectorAll('main section').forEach(s => spy.observe(s));
+// sections are built after load, so honour a #section link now
+const h = location.hash && document.getElementById(location.hash.slice(1)); if (h) h.scrollIntoView();
+}
+</script>
+</body>
+</html>
